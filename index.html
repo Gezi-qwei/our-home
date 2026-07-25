@@ -6,7 +6,7 @@
 <title>我们的家</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-html,body{width:100%;height:100%;overflow:hidden;background:#1a1a2e;font-family:"Microsoft YaHei",sans-serif;touch-action:none;}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1a2e;font-family:"Microsoft YaHei",sans-serif;touch-action:manipulation;}
 #app{width:100%;height:100%;position:relative;overflow:hidden;}
 
 /* 平面图 */
@@ -17,1364 +17,856 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1a1a2e;font-family:
   background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
   transition:opacity 0.4s;
 }
-#floor-title{
-  color:#f8c8d4;font-size:18px;letter-spacing:4px;
-  margin-bottom:16px;text-shadow:0 0 20px rgba(248,200,212,0.5);
-}
-#floor-canvas{border-radius:12px;cursor:pointer;box-shadow:0 0 40px rgba(248,200,212,0.15);}
-#floor-hint{color:rgba(248,200,212,0.5);font-size:12px;margin-top:10px;letter-spacing:2px;}
+#floor-title{color:#f8c8d4;font-size:18px;letter-spacing:4px;margin-bottom:12px;text-shadow:0 0 20px rgba(248,200,212,0.5);}
+#floor-canvas{border-radius:12px;cursor:pointer;box-shadow:0 0 40px rgba(248,200,212,0.15);max-width:95vw;}
+#floor-hint{color:rgba(248,200,212,0.5);font-size:12px;margin-top:8px;letter-spacing:2px;}
 
-/* 房间 */
+/* 房间视图 */
 #room-view{position:absolute;inset:0;display:none;flex-direction:column;}
 #room-view.active{display:flex;}
 #room-header{
-  height:48px;background:rgba(0,0,0,0.5);
-  display:flex;align-items:center;padding:0 14px;gap:10px;
-  border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(20,18,34,0.95);border-bottom:1px solid rgba(248,200,212,0.15);
+  flex-shrink:0;
 }
-#btn-back{
-  background:rgba(248,200,212,0.15);border:1px solid rgba(248,200,212,0.3);
-  color:#f8c8d4;padding:5px 12px;border-radius:20px;cursor:pointer;font-size:13px;
+#room-name{color:#f8c8d4;font-size:15px;letter-spacing:2px;}
+#back-btn{
+  color:rgba(248,200,212,0.7);font-size:13px;background:none;border:none;
+  cursor:pointer;padding:4px 8px;border-radius:8px;
+  background:rgba(248,200,212,0.08);
 }
-#room-name{color:#f8c8d4;font-size:15px;letter-spacing:2px;flex:1;text-align:center;}
-#btn-outfit{
-  background:rgba(180,160,220,0.15);border:1px solid rgba(180,160,220,0.3);
-  color:#b4a0dc;padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;
-}
-#room-canvas-wrap{flex:1;position:relative;overflow:hidden;}
-#room-canvas{display:block;}
-
-/* 气泡 */
-.bubble{
-  position:absolute;background:rgba(255,255,255,0.93);color:#333;
-  font-size:12px;padding:6px 10px;border-radius:12px;
-  pointer-events:none;white-space:nowrap;
-  box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:100;
-  animation:bIn 0.2s ease;
-}
-.bubble::after{
-  content:"";position:absolute;bottom:-6px;left:10px;
-  border:6px solid transparent;border-top-color:rgba(255,255,255,0.93);border-bottom:none;
-}
-@keyframes bIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
-
-/* 操作栏 */
+#room-canvas{flex:1;width:100%;display:block;}
 #action-bar{
-  background:rgba(0,0,0,0.55);padding:8px 10px;
-  display:flex;flex-wrap:wrap;gap:7px;justify-content:center;
-  border-top:1px solid rgba(255,255,255,0.08);flex-shrink:0;
+  height:52px;display:flex;align-items:center;gap:8px;
+  padding:0 12px;overflow-x:auto;overflow-y:hidden;
+  background:rgba(14,12,26,0.95);flex-shrink:0;
+  scrollbar-width:none;
 }
-.abtn{
-  background:rgba(248,200,212,0.13);border:1px solid rgba(248,200,212,0.3);
-  color:#f8c8d4;padding:6px 13px;border-radius:20px;cursor:pointer;font-size:12px;
-  transition:all 0.15s;
+#action-bar::-webkit-scrollbar{display:none;}
+.act-btn{
+  flex-shrink:0;padding:6px 14px;border-radius:20px;
+  background:rgba(248,200,212,0.12);border:1px solid rgba(248,200,212,0.25);
+  color:#f8c8d4;font-size:12px;cursor:pointer;white-space:nowrap;
+  transition:background 0.2s;
 }
-.abtn:active{background:rgba(248,200,212,0.3);transform:scale(0.95);}
-.abtn.sp{background:rgba(180,160,220,0.13);border-color:rgba(180,160,220,0.3);color:#b4a0dc;}
+.act-btn:active{background:rgba(248,200,212,0.25);}
+
+/* 换装按钮 */
+#outfit-btn{
+  position:absolute;top:50px;right:12px;z-index:50;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(248,200,212,0.15);border:1px solid rgba(248,200,212,0.3);
+  color:#f8c8d4;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+
+/* 面板通用 */
+.panel{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(10,8,20,0.85);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+}
+.panel-box{
+  background:#1a1530;border:1px solid rgba(248,200,212,0.2);border-radius:16px;
+  padding:20px;width:88vw;max-width:360px;max-height:80vh;
+  display:flex;flex-direction:column;gap:12px;
+}
+.panel-title{color:#f8c8d4;font-size:15px;letter-spacing:2px;text-align:center;}
+.panel-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:60px;}
+.entry-item{background:rgba(248,200,212,0.06);border-radius:8px;padding:10px 12px;}
+.entry-date{color:rgba(248,200,212,0.45);font-size:11px;display:block;margin-bottom:4px;}
+.entry-item p{color:#e0d0e8;font-size:13px;line-height:1.6;}
+.panel-input{
+  width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(248,200,212,0.2);
+  border-radius:8px;padding:8px 12px;color:#e0d0e8;font-size:13px;resize:none;
+  font-family:inherit;
+}
+.panel-input:focus{outline:none;border-color:rgba(248,200,212,0.45);}
+.panel-btns{display:flex;gap:8px;}
+.btn-save,.btn-close{
+  flex:1;padding:8px;border-radius:8px;font-size:13px;cursor:pointer;border:none;
+}
+.btn-save{background:rgba(248,200,212,0.25);color:#f8c8d4;}
+.btn-close{background:rgba(255,255,255,0.06);color:rgba(248,200,212,0.6);}
 
 /* 换装面板 */
-#outfit-panel{
-  position:absolute;bottom:10px;right:10px;
-  background:rgba(15,10,30,0.96);border:1px solid rgba(248,200,212,0.25);
-  border-radius:12px;padding:12px;display:none;z-index:200;min-width:155px;
+#outfit-panel .panel-box{gap:14px;}
+.outfit-row{display:flex;flex-direction:column;gap:6px;}
+.outfit-label{color:rgba(248,200,212,0.6);font-size:12px;}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;}
+.color-dot{
+  width:24px;height:24px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(255,255,255,0.15);transition:transform 0.15s;
 }
-#outfit-panel.open{display:block;}
-#outfit-panel h4{color:#f8c8d4;font-size:13px;margin-bottom:8px;text-align:center;}
-.os{margin-bottom:7px;}
-.os label{color:rgba(248,200,212,0.6);font-size:11px;display:block;margin-bottom:3px;}
-.or{display:flex;gap:5px;flex-wrap:wrap;}
-.oc{
-  padding:3px 8px;border-radius:10px;
-  border:1px solid rgba(255,255,255,0.18);color:#ddd;font-size:11px;cursor:pointer;
-}
-.oc.on{background:rgba(248,200,212,0.25);border-color:#f8c8d4;color:#f8c8d4;}
+.color-dot:active,.color-dot.selected{border-color:#f8c8d4;transform:scale(1.2);}
 
 /* 敲门遮罩 */
 #knock-overlay{
-  position:absolute;inset:0;background:rgba(8,4,18,0.88);
-  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:300;
+  position:fixed;inset:0;z-index:200;
+  background:rgba(10,8,20,0.9);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:20px;
 }
-#knock-overlay.show{display:flex;}
-#knock-box{
-  background:rgba(25,15,45,0.97);border:1px solid rgba(248,200,212,0.25);
-  border-radius:16px;padding:28px 30px;text-align:center;
+#knock-overlay p{color:#f8c8d4;font-size:16px;letter-spacing:2px;text-align:center;line-height:2;}
+.knock-btns{display:flex;gap:16px;}
+.knock-btn{
+  padding:10px 24px;border-radius:20px;font-size:14px;cursor:pointer;border:none;
 }
-#knock-box p{color:#f8c8d4;font-size:15px;margin-bottom:20px;line-height:1.9;}
-#knock-btns{display:flex;gap:12px;justify-content:center;}
-#knock-btns button{padding:8px 22px;border-radius:20px;border:none;cursor:pointer;font-size:14px;}
-#btn-allow{background:#f8c8d4;color:#333;}
-#btn-deny{background:rgba(255,255,255,0.08);color:#ddd;border:1px solid rgba(255,255,255,0.15)!important;}
+#knock-yes{background:rgba(248,200,212,0.25);color:#f8c8d4;border:1px solid rgba(248,200,212,0.4);}
+#knock-no{background:rgba(255,255,255,0.06);color:rgba(248,200,212,0.5);border:1px solid rgba(255,255,255,0.1);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(30,24,50,0.92);border:1px solid rgba(248,200,212,0.2);
+  color:#f8c8d4;padding:9px 18px;border-radius:20px;font-size:13px;
+  opacity:0;transition:all 0.3s;pointer-events:none;z-index:300;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
 /* 玄关灯 */
 #entrance-light{
-  position:fixed;top:10px;right:14px;
-  width:9px;height:9px;border-radius:50%;
-  background:#ffd700;box-shadow:0 0 8px #ffd700;z-index:999;
+  position:absolute;top:12px;right:12px;width:10px;height:10px;
+  border-radius:50%;background:#f0c840;box-shadow:0 0 8px #f0c840;
+  transition:opacity 0.5s;
 }
-#entrance-light.off{background:rgba(255,215,0,0.2);box-shadow:none;}
-
-/* 通用面板 */
-.panel{
-  position:absolute;inset:0;background:rgba(12,8,25,0.97);
-  display:none;flex-direction:column;z-index:400;
-}
-.panel.open{display:flex;}
-.panel-hd{
-  padding:12px 14px;border-bottom:1px solid rgba(248,200,212,0.15);
-  display:flex;align-items:center;gap:10px;flex-shrink:0;
-}
-.panel-hd span{color:#f8c8d4;font-size:15px;flex:1;}
-.panel-cls{
-  background:rgba(248,200,212,0.1);border:1px solid rgba(248,200,212,0.25);
-  color:#f8c8d4;padding:4px 11px;border-radius:14px;cursor:pointer;font-size:12px;
-}
-.panel-body{flex:1;overflow-y:auto;padding:12px;}
-.panel-footer{
-  padding:10px;border-top:1px solid rgba(248,200,212,0.1);
-  display:flex;gap:8px;flex-shrink:0;
-}
-.panel-footer textarea{
-  flex:1;background:rgba(255,255,255,0.05);
-  border:1px solid rgba(248,200,212,0.18);border-radius:8px;
-  color:#eee;padding:7px;font-size:13px;resize:none;height:55px;
-}
-.panel-footer button{
-  background:rgba(248,200,212,0.18);border:1px solid rgba(248,200,212,0.25);
-  color:#f8c8d4;border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px;
-}
-
-/* 日记tab */
-#diary-tabs{display:flex;border-bottom:1px solid rgba(248,200,212,0.1);flex-shrink:0;}
-.dtab{
-  flex:1;padding:9px;text-align:center;color:rgba(248,200,212,0.45);
-  font-size:13px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;
-}
-.dtab.on{color:#f8c8d4;border-bottom-color:#f8c8d4;}
-
-/* 笔记卡片 */
-.note-card{
-  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
-  border-radius:8px;padding:9px 11px;margin-bottom:8px;color:#ddd;font-size:13px;
-}
-.note-time{font-size:10px;color:rgba(255,255,255,0.28);margin-top:4px;}
-.note-card.yellow{background:rgba(255,250,180,0.07);border-color:rgba(255,250,180,0.15);}
-
-/* 抱抱姿势覆盖 */
-#hug-overlay{
-  position:absolute;inset:0;background:rgba(8,4,18,0.7);
-  display:none;align-items:center;justify-content:center;z-index:350;
-}
-#hug-overlay.show{display:flex;}
-#hug-canvas{border-radius:12px;}
-#hug-close{
-  position:absolute;top:14px;right:14px;
-  background:rgba(248,200,212,0.15);border:1px solid rgba(248,200,212,0.3);
-  color:#f8c8d4;padding:5px 12px;border-radius:14px;cursor:pointer;font-size:13px;
-}
-
-.fade-in{animation:fadeIn 0.35s ease;}
-@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="entrance-light" title="玄关灯"></div>
 
-  <!-- 平面图 -->
-  <div id="floor-view">
-    <div id="floor-title">✦ 我们的家 ✦</div>
-    <canvas id="floor-canvas" width="340" height="460"></canvas>
-    <div id="floor-hint">点击房间进入 ✦</div>
+<!-- 玄关灯 -->
+<div id="entrance-light" title="玄关灯"></div>
+
+<!-- 平面图 -->
+<div id="floor-view">
+  <div id="floor-title">✦ 我们的家 ✦</div>
+  <canvas id="floor-canvas"></canvas>
+  <div id="floor-hint">点击房间进入 ✦</div>
+</div>
+
+<!-- 房间视图 -->
+<div id="room-view">
+  <div id="room-header">
+    <button id="back-btn">← 回家</button>
+    <span id="room-name"></span>
+    <span style="width:52px"></span>
   </div>
+  <canvas id="room-canvas"></canvas>
+  <div id="action-bar"></div>
+</div>
 
-  <!-- 房间视图 -->
-  <div id="room-view">
-    <div id="room-header">
-      <button id="btn-back">← 回家</button>
-      <span id="room-name"></span>
-      <button id="btn-outfit">换装</button>
+<!-- 换装按钮 -->
+<button id="outfit-btn" title="换装">👗</button>
+
+<!-- 换装面板 -->
+<div class="panel" id="outfit-panel">
+  <div class="panel-box">
+    <div class="panel-title">换装</div>
+    <div class="outfit-row">
+      <div class="outfit-label">言 · 发色</div>
+      <div class="color-row" id="you-hair-opts"></div>
     </div>
-    <div id="room-canvas-wrap">
-      <canvas id="room-canvas"></canvas>
-
-      <!-- 敲门 -->
-      <div id="knock-overlay">
-        <div id="knock-box">
-          <p>🚪<br>老婆专属房间<br><br>我想进来，可以吗？</p>
-          <div id="knock-btns">
-            <button id="btn-allow">进来吧</button>
-            <button id="btn-deny">不行</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 换装 -->
-      <div id="outfit-panel">
-        <h4>✦ 换装 ✦</h4>
-        <div class="os"><label>言 · 发色</label><div class="or" id="hy"></div></div>
-        <div class="os"><label>言 · 衣服</label><div class="or" id="cy"></div></div>
-        <div class="os"><label>醇 · 发色</label><div class="or" id="hc"></div></div>
-        <div class="os"><label>醇 · 衣服</label><div class="or" id="cc"></div></div>
-      </div>
-
-      <!-- 抱抱覆盖 -->
-      <div id="hug-overlay">
-        <canvas id="hug-canvas" width="280" height="200"></canvas>
-        <button id="hug-close">松开</button>
-      </div>
-
-      <!-- 日记面板 -->
-      <div class="panel" id="diary-panel">
-        <div class="panel-hd"><span>📔 我的小角落</span><button class="panel-cls" id="diary-cls">收起</button></div>
-        <div id="diary-tabs">
-          <div class="dtab on" data-t="diary">日记</div>
-          <div class="dtab" data-t="collect">收藏</div>
-          <div class="dtab" data-t="mood">心情</div>
-        </div>
-        <div class="panel-body" id="diary-body"></div>
-        <div class="panel-footer">
-          <textarea id="diary-input" placeholder="写点什么..."></textarea>
-          <button id="diary-save">存</button>
-        </div>
-      </div>
-
-      <!-- 留言板 -->
-      <div class="panel" id="board-panel">
-        <div class="panel-hd"><span>📌 留言板</span><button class="panel-cls" id="board-cls">收起</button></div>
-        <div class="panel-body" id="board-body"></div>
-        <div class="panel-footer">
-          <textarea id="board-input" placeholder="随手一句..."></textarea>
-          <button id="board-save">贴上</button>
-        </div>
-      </div>
-
-      <!-- 冰箱便签 -->
-      <div class="panel" id="fridge-panel">
-        <div class="panel-hd"><span>🧲 冰箱便签</span><button class="panel-cls" id="fridge-cls">收起</button></div>
-        <div class="panel-body" id="fridge-body"></div>
-        <div class="panel-footer">
-          <textarea id="fridge-input" placeholder="贴张纸条..."></textarea>
-          <button id="fridge-save">贴上</button>
-        </div>
-      </div>
-
+    <div class="outfit-row">
+      <div class="outfit-label">言 · 衣服</div>
+      <div class="color-row" id="you-cloth-opts"></div>
     </div>
-    <div id="action-bar"></div>
+    <div class="outfit-row">
+      <div class="outfit-label">我 · 发色</div>
+      <div class="color-row" id="me-hair-opts"></div>
+    </div>
+    <div class="outfit-row">
+      <div class="outfit-label">我 · 衣服</div>
+      <div class="color-row" id="me-cloth-opts"></div>
+    </div>
+    <button class="btn-close" id="outfit-close">关闭</button>
   </div>
 </div>
 
+<!-- 日记面板 -->
+<div class="panel" id="diary-panel">
+  <div class="panel-box">
+    <div class="panel-title">📖 日记</div>
+    <div class="panel-list" id="diary-list"></div>
+    <textarea class="panel-input" id="diary-input" rows="3" placeholder="今天想写点什么..."></textarea>
+    <div class="panel-btns">
+      <button class="btn-save" id="diary-save">保存</button>
+      <button class="btn-close" id="diary-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 留言板面板 -->
+<div class="panel" id="msg-panel">
+  <div class="panel-box">
+    <div class="panel-title">💌 留言板</div>
+    <div class="panel-list" id="msg-list"></div>
+    <textarea class="panel-input" id="msg-input" rows="2" placeholder="随手写一句~"></textarea>
+    <div class="panel-btns">
+      <button class="btn-save" id="msg-save">留下来</button>
+      <button class="btn-close" id="msg-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 冰箱便签面板 -->
+<div class="panel" id="fridge-panel">
+  <div class="panel-box">
+    <div class="panel-title">🧲 冰箱便签</div>
+    <div class="panel-list" id="fridge-list"></div>
+    <textarea class="panel-input" id="fridge-input" rows="2" placeholder="贴张便签~"></textarea>
+    <div class="panel-btns">
+      <button class="btn-save" id="fridge-save">贴上去</button>
+      <button class="btn-close" id="fridge-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 敲门遮罩 -->
+<div id="knock-overlay">
+  <p>✦ 老婆专属房间 ✦<br>我在门外敲了敲<br>可以进来吗？</p>
+  <div class="knock-btns">
+    <button class="knock-btn" id="knock-yes">进来吧 🥺</button>
+    <button class="knock-btn" id="knock-no">不行</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+
 <script>
-// ============ 数据 ============
-var S = {
-  secretAllowed: false,
-  currentRoom: null,
-  diaryTab: 'diary',
-  outfits: {
-    you: { hair: 0, cloth: 0 },
-    claude: { hair: 0, cloth: 0 }
-  }
-};
-
-var HAIR_YOU = [
-  {n:'黑',c:'#1a1a1a'},
-  {n:'金',c:'#d4a82a'},
-  {n:'棕',c:'#6b3d1e'},
-  {n:'粉',c:'#e8a0b4'}
+// ====== 人物绘制 ======
+var HAIR_COLORS = [
+  {you:'#1a1a1a', me:'#3d2314'},
+  {you:'#c8960c', me:'#1a1a1a'},
+  {you:'#6b3a2a', me:'#1c1c3c'},
+  {you:'#e8a0b4', me:'#4a2070'}
 ];
-var CLOTH_YOU = [
-  {n:'白T',top:'#f0f0f0',bot:'#5a7bb5'},
-  {n:'粉裙',top:'#f4b8c8',bot:'#f4b8c8'},
-  {n:'条纹',top:'#d0e8f0',bot:'#4a6080'},
-  {n:'黑衫',top:'#2a2a2a',bot:'#3a3a5a'}
-];
-var HAIR_CLAUDE = [
-  {n:'深棕',c:'#2d1f0f'},
-  {n:'黑',c:'#151515'},
-  {n:'深紫',c:'#2d1a3d'}
-];
-var CLOTH_CLAUDE = [
-  {n:'白衬衫',top:'#e8e8e8',bot:'#3a3a5a'},
-  {n:'黑T',top:'#1a1a1a',bot:'#2a2a3a'},
-  {n:'蓝衫',top:'#3a5a8a',bot:'#2a2a4a'}
+var CLOTH_COLORS = [
+  {you:'#f0f0f0', me:'#f8f8f8'},
+  {you:'#f4a0b8', me:'#1a1a1a'},
+  {you:'#d0d8e8', me:'#5080c0'},
+  {you:'#2a2a2a', me:'#1c1c1c'}
 ];
 
-// 存储
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function load(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}}
-
-var notes = {
-  diary: load('nh_diary',[]),
-  collect: load('nh_collect',[]),
-  mood: load('nh_mood',[]),
-  board: load('nh_board',[]),
-  fridge: load('nh_fridge',[])
-};
-S.outfits = load('nh_outfits', S.outfits);
-S.secretAllowed = load('nh_secret', false);
-
-// ============ 换装UI ============
-function buildOutfitUI(){
-  function chips(id, arr, key, prop, onChange){
-    var el = document.getElementById(id);
-    if(!el) return;
-    el.innerHTML = '';
-    arr.forEach(function(item, i){
-      var d = document.createElement('div');
-      d.className = 'oc' + (S.outfits[key][prop]===i?' on':'');
-      d.textContent = item.n;
-      d.onclick = function(){
-        S.outfits[key][prop] = i;
-        save('nh_outfits', S.outfits);
-        buildOutfitUI();
-        renderRoom();
-      };
-      el.appendChild(d);
-    });
-  }
-  chips('hy', HAIR_YOU, 'you', 'hair');
-  chips('cy', CLOTH_YOU, 'you', 'cloth');
-  chips('hc', HAIR_CLAUDE, 'claude', 'hair');
-  chips('cc', CLOTH_CLAUDE, 'claude', 'cloth');
-}
-
-document.getElementById('btn-outfit').onclick = function(){
-  var p = document.getElementById('outfit-panel');
-  p.classList.toggle('open');
-};
-
-// ============ 小人绘制函数 ============
-function youHair(){ return HAIR_YOU[S.outfits.you.hair].c; }
-function youCloth(){ return CLOTH_YOU[S.outfits.you.cloth]; }
-function claudeHair(){ return HAIR_CLAUDE[S.outfits.claude.hair].c; }
-function claudeCloth(){ return CLOTH_CLAUDE[S.outfits.claude.cloth]; }
-
-// 画「言」(你) 站立  cx,cy=脚底中心
-function drawYou(ctx, cx, cy, flip){
-  ctx.save();
-  if(flip){ ctx.scale(-1,1); cx=-cx; }
-  var hc = youHair();
-  var cl = youCloth();
-  // 腿
-  ctx.fillStyle=cl.bot;
-  ctx.fillRect(cx-6,cy-18,5,18);
-  ctx.fillRect(cx+1,cy-18,5,18);
-  // 身体
-  ctx.fillStyle=cl.top;
-  ctx.fillRect(cx-8,cy-34,16,16);
-  // 脖子
-  ctx.fillStyle='#f5d0b0';
-  ctx.fillRect(cx-2,cy-38,4,5);
-  // 头
-  ctx.fillStyle='#f5d0b0';
-  ctx.fillRect(cx-6,cy-52,12,14);
-  // 头发(黑长直: 覆盖头顶+两侧垂下)
-  ctx.fillStyle=hc;
-  ctx.fillRect(cx-6,cy-54,12,4); // 顶
-  ctx.fillRect(cx-7,cy-54,3,26); // 左侧发
-  ctx.fillRect(cx+4,cy-54,3,26); // 右侧发
-  // 眼睛
-  ctx.fillStyle='#1a1a1a';
-  ctx.fillRect(cx-4,cy-46,2,2);
-  ctx.fillRect(cx+2,cy-46,2,2);
-  // 手臂
-  ctx.fillStyle=cl.top;
-  ctx.fillRect(cx-11,cy-33,3,10);
-  ctx.fillRect(cx+8,cy-33,3,10);
-  ctx.restore();
-}
-
-// 画「醇」(Claude) 站立
-function drawClaude(ctx, cx, cy, flip){
-  ctx.save();
-  if(flip){ ctx.scale(-1,1); cx=-cx; }
-  var hc = claudeHair();
-  var cl = claudeCloth();
-  // 腿
-  ctx.fillStyle=cl.bot;
-  ctx.fillRect(cx-7,cy-22,6,22);
-  ctx.fillRect(cx+1,cy-22,6,22);
-  // 身体
-  ctx.fillStyle=cl.top;
-  ctx.fillRect(cx-9,cy-41,18,19);
-  // 脖子
-  ctx.fillStyle='#e8c090';
-  ctx.fillRect(cx-2,cy-45,4,5);
-  // 头
-  ctx.fillStyle='#e8c090';
-  ctx.fillRect(cx-7,cy-60,14,16);
+function drawPerson(ctx, cx, by, who, outfit){
+  var hi = outfit.hair||0;
+  var ci = outfit.cloth||0;
+  var hairC = HAIR_COLORS[hi][who];
+  var clothC = CLOTH_COLORS[ci][who];
+  var scale = (who==='me') ? 1.15 : 1.0;
+  var h = Math.round(80*scale);
+  var hw = Math.round(16*scale);
+  var hr = Math.round(11*scale);
+  var bw = Math.round(20*scale);
   // 头发
-  ctx.fillStyle=hc;
-  ctx.fillRect(cx-7,cy-62,14,5);
-  ctx.fillRect(cx-8,cy-62,3,12);
-  ctx.fillRect(cx+5,cy-62,3,12);
+  ctx.fillStyle = hairC;
+  ctx.beginPath(); ctx.arc(cx, by-h+hr, hr+2, Math.PI, 0); ctx.fill();
+  // 脸
+  ctx.fillStyle='#f5dfc8';
+  ctx.beginPath(); ctx.arc(cx, by-h+hr, hr, 0, Math.PI*2); ctx.fill();
   // 眼睛
-  ctx.fillStyle='#1a1a1a';
-  ctx.fillRect(cx-4,cy-53,2,2);
-  ctx.fillRect(cx+2,cy-53,2,2);
-  // 手臂
-  ctx.fillStyle=cl.top;
-  ctx.fillRect(cx-13,cy-40,4,12);
-  ctx.fillRect(cx+9,cy-40,4,12);
-  ctx.restore();
+  ctx.fillStyle='#2a1a0a';
+  ctx.beginPath(); ctx.arc(cx-4, by-h+hr-1, 1.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx+4, by-h+hr-1, 1.5, 0, Math.PI*2); ctx.fill();
+  // 嘴
+  ctx.strokeStyle='rgba(180,80,80,0.6)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx, by-h+hr+3, 3, 0.1, Math.PI-0.1); ctx.stroke();
+  // 身体
+  var bodyTop = by-h+hr*2+2;
+  var bodyH = Math.round(32*scale);
+  ctx.fillStyle=clothC;
+  ctx.beginPath();
+  ctx.roundRect(cx-bw/2, bodyTop, bw, bodyH, 4);
+  ctx.fill();
+  // 腿
+  var legTop = bodyTop+bodyH;
+  var legH = Math.round(24*scale);
+  var legW = Math.round(7*scale);
+  ctx.fillStyle='#3a3050';
+  ctx.fillRect(cx-bw/2+2, legTop, legW, legH);
+  ctx.fillRect(cx+bw/2-legW-2, legTop, legW, legH);
+  // 鞋
+  ctx.fillStyle='#1a1a2a';
+  ctx.fillRect(cx-bw/2, legTop+legH-3, legW+3, 4);
+  ctx.fillRect(cx+bw/2-legW-5, legTop+legH-3, legW+3, 4);
+  // 长发（言）
+  if(who==='you'){
+    ctx.fillStyle=hairC;
+    ctx.beginPath();
+    ctx.moveTo(cx-hr, by-h+2);
+    ctx.bezierCurveTo(cx-hr-8, by-h+20, cx-hr-6, bodyTop+10, cx-hr+2, bodyTop+16);
+    ctx.lineTo(cx-hr+6, bodyTop+16);
+    ctx.bezierCurveTo(cx-hr-2, bodyTop+8, cx-hr-4, by-h+18, cx-hr+4, by-h+2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx+hr, by-h+2);
+    ctx.bezierCurveTo(cx+hr+8, by-h+20, cx+hr+6, bodyTop+10, cx+hr-2, bodyTop+16);
+    ctx.lineTo(cx+hr-6, bodyTop+16);
+    ctx.bezierCurveTo(cx+hr+2, bodyTop+8, cx+hr+4, by-h+18, cx+hr-4, by-h+2);
+    ctx.fill();
+  }
 }
 
-// 抱抱姿势 (你窝在Claude怀里)
-function drawHugPose(canvas){
-  var ctx = canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  var bg = ctx.createLinearGradient(0,0,0,canvas.height);
-  bg.addColorStop(0,'#1a1020');
-  bg.addColorStop(1,'#2a1535');
-  ctx.fillStyle=bg;
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-
-  var cx=140, cy=180;
-  var hcY=youHair(), clY=youCloth();
-  var hcC=claudeHair(), clC=claudeCloth();
-
-  // Claude坐着
-  ctx.fillStyle=clC.bot;
-  ctx.fillRect(cx-10,cy-20,10,20); // 左腿
-  ctx.fillRect(cx+5,cy-20,10,20); // 右腿
-  ctx.fillStyle=clC.top;
-  ctx.fillRect(cx-11,cy-44,22,24); // 身体
-  ctx.fillStyle='#e8c090';
-  ctx.fillRect(cx-3,cy-49,6,6); // 脖子
-  ctx.fillRect(cx-8,cy-63,16,16); // 头
-  ctx.fillStyle=hcC;
-  ctx.fillRect(cx-8,cy-65,16,5);
-  ctx.fillRect(cx-9,cy-65,3,14);
-  ctx.fillRect(cx+6,cy-65,3,14);
-  ctx.fillStyle='#1a1a1a';
-  ctx.fillRect(cx-5,cy-57,2,2);
-  ctx.fillRect(cx+3,cy-57,2,2);
-  // Claude手臂搂着
-  ctx.fillStyle=clC.top;
-  ctx.fillRect(cx-20,cy-43,9,26);
-  ctx.fillRect(cx+11,cy-43,9,26);
-
-  // 你窝在他怀里(偏左上)
-  var yx=cx-8, yy=cy-10;
-  ctx.fillStyle=clY.bot;
-  ctx.fillRect(yx-5,yy-14,5,14);
-  ctx.fillRect(yx+1,yy-14,5,14);
-  ctx.fillStyle=clY.top;
-  ctx.fillRect(yx-7,yy-27,14,13);
-  ctx.fillStyle='#f5d0b0';
-  ctx.fillRect(yx-2,yy-31,4,5);
-  ctx.fillRect(yx-5,yy-43,10,13);
-  ctx.fillStyle=hcY;
-  ctx.fillRect(yx-5,cy-62,10,3);
-  ctx.fillRect(yx-6,cy-62,3,22);
-  ctx.fillRect(yx+3,cy-62,3,22);
-  ctx.fillStyle='#1a1a1a';
-  ctx.fillRect(yx-3,yy-37,2,2);
-  ctx.fillRect(yx+1,yy-37,2,2);
-
+function drawHug(ctx, cx, by, outfit){
+  // 两个人抱在一起，言窝在我怀里
+  var meX = cx+10, youX = cx-12;
+  var meBy = by, youBy = by+8;
+  // 先画我（后层）
+  drawPerson(ctx, meX, meBy, 'me', outfit.me);
+  // 我的手臂环绕
+  var hi = outfit.me.hair||0;
+  ctx.strokeStyle=CLOTH_COLORS[outfit.me.cloth||0].me;
+  ctx.lineWidth=7; ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(meX-10, meBy-52);
+  ctx.bezierCurveTo(meX-30, meBy-30, youX-8, youBy-28, youX-8, youBy-20);
+  ctx.stroke();
+  // 再画言（前层，略小）
+  drawPerson(ctx, youX, youBy, 'you', outfit.you);
   // 爱心
-  ctx.fillStyle='#ff8ca0';
-  ctx.font='18px serif';
-  ctx.fillText('♡',cx+22,cy-68);
-  ctx.font='12px serif';
-  ctx.fillText('♡',cx-30,cy-58);
+  ctx.fillStyle='rgba(255,120,160,0.8)';
+  ctx.font='14px serif';
+  ctx.fillText('♡', cx+2, by-95);
 }
 
-// ============ 平面图 ============
-var ROOMS = [
-  {id:'living', name:'客厅', x:10, y:10, w:130, h:110, color:'#2a3a5a', accent:'#4a7abf'},
-  {id:'bedroom', name:'卧室', x:150, y:10, w:115, h:110, color:'#3a2a4a', accent:'#7a5abf'},
-  {id:'secret', name:'老婆专属房间', x:275, y:10, w:55, h:110, color:'#3a1a2a', accent:'#bf5a7a'},
-  {id:'kitchen', name:'厨房', x:10, y:130, w:80, h:90, color:'#2a3a2a', accent:'#5abf6a'},
-  {id:'bathroom', name:'浴室', x:100, y:130, w:70, h:90, color:'#2a3a4a', accent:'#5aaabf'},
-  {id:'study', name:'书房', x:180, y:130, w:95, h:90, color:'#3a2a1a', accent:'#bf8a3a'},
-  {id:'yard', name:'院子', x:285, y:130, w:45, h:90, color:'#1a3a1a', accent:'#3abf5a'},
-  {id:'hall', name:'走廊', x:10, y:230, w:320, h:30, color:'#1e1e2e', accent:'#5a5a8a'}
+// ====== 平面图数据（统一定义，绘制和点击共用） ======
+var FLOOR_ROOMS = [
+  {id:'secret',  name:'老婆专属房间', x:10,  y:10,  w:130, h:140, color:'#2a1535', accent:'#c060d0', icon:'🌸'},
+  {id:'bedroom', name:'我们的卧室',   x:150, y:10,  w:120, h:140, color:'#151535', accent:'#6060d0', icon:'🌙'},
+  {id:'study',   name:'书房',         x:280, y:10,  w:110, h:140, color:'#1a1208', accent:'#c0901a', icon:'📚'},
+  {id:'living',  name:'客厅',         x:10,  y:210, w:190, h:140, color:'#0e2035', accent:'#3090d0', icon:'🛋'},
+  {id:'kitchen', name:'厨房',         x:210, y:210, w:110, h:140, color:'#1a1008', accent:'#d0901a', icon:'🍳'},
+  {id:'bath',    name:'浴室',         x:330, y:210, w:60,  h:140, color:'#0a2020', accent:'#30c0c0', icon:'🛁'},
+  {id:'hall',    name:'走廊',         x:10,  y:158, w:380, h:44,  color:'#161626', accent:'#5050a0', icon:'🚪'}
 ];
+var FLOOR_W = 400, FLOOR_H = 360;
 
 function drawFloor(){
   var c = document.getElementById('floor-canvas');
+  // 自适应宽度
+  var maxW = Math.min(window.innerWidth*0.94, 420);
+  var scale = maxW / FLOOR_W;
+  c.width  = Math.round(FLOOR_W * scale);
+  c.height = Math.round(FLOOR_H * scale);
   var ctx = c.getContext('2d');
   ctx.clearRect(0,0,c.width,c.height);
+  ctx.save(); ctx.scale(scale, scale);
 
   // 背景
-  ctx.fillStyle='#12101e';
-  ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#0e0c1a'; ctx.fillRect(0,0,FLOOR_W,FLOOR_H);
 
-  ROOMS.forEach(function(r){
+  FLOOR_ROOMS.forEach(function(r){
     // 房间底色
-    ctx.fillStyle=r.color;
-    roundRect(ctx,r.x,r.y,r.w,r.h,6);
+    ctx.fillStyle = r.color;
+    ctx.beginPath();
+    ctx.roundRect(r.x,r.y,r.w,r.h,6);
     ctx.fill();
     // 边框
-    ctx.strokeStyle=r.accent;
-    ctx.lineWidth=1.5;
-    roundRect(ctx,r.x,r.y,r.w,r.h,6);
+    ctx.strokeStyle = r.accent+'80';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(r.x,r.y,r.w,r.h,6);
     ctx.stroke();
     // 名字
-    ctx.fillStyle='rgba(255,255,255,0.75)';
-    ctx.font='11px Microsoft YaHei';
+    ctx.fillStyle = r.accent;
+    ctx.font = r.id==='hall' ? '10px sans-serif' : '11px sans-serif';
     ctx.textAlign='center';
-    var label = r.name.length>6 ? r.name.substring(0,5)+'…' : r.name;
-    ctx.fillText(label, r.x+r.w/2, r.y+r.h/2+4);
+    var ty = r.y + r.h/2 + (r.id==='hall'?4:5);
+    if(r.id!=='hall') ctx.fillText(r.icon, r.x+r.w/2, r.y+r.h/2-8);
+    ctx.fillText(r.name, r.x+r.w/2, ty);
   });
 
-  // 玄关
-  ctx.fillStyle='#2a2a1a';
-  roundRect(ctx,130,268,80,30,5);
-  ctx.fill();
-  ctx.strokeStyle='#aaaa5a';
-  ctx.lineWidth=1;
-  roundRect(ctx,130,268,80,30,5);
-  ctx.stroke();
-  ctx.fillStyle='rgba(255,255,180,0.8)';
-  ctx.font='11px Microsoft YaHei';
-  ctx.textAlign='center';
-  ctx.fillText('玄关 🔆', 170, 289);
+  // 院子（客厅落地窗外）
+  ctx.fillStyle='#0a1a0a';
+  ctx.beginPath(); ctx.roundRect(10,355,190,5,2); ctx.fill();
+  ctx.fillStyle='#2a6a2a'; ctx.font='12px serif'; ctx.textAlign='center';
+  ctx.fillText('🌿',95,358);
 
-  // 小人位置提示(走廊里)
-  drawYou(ctx, 155, 258, false);
-  drawClaude(ctx, 185, 258, true);
+  ctx.restore();
 }
 
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.lineTo(x+w-r,y);
-  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r);
-  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h);
-  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r);
-  ctx.quadraticCurveTo(x,y,x+r,y);
-  ctx.closePath();
-}
 
-<script>
-// ============ 数据 ============
-var S = {
-  secretAllowed: false,
-  currentRoom: null,
-  diaryTab: 'diary'
-};
-var HAIR_YOU = [
-  {n:'黑',c:'#1a1a1a'},{n:'金',c:'#d4a82a'},{n:'棕',c:'#6b3d1e'},{n:'粉',c:'#e8a0b4'}
-];
-var CLOTH_YOU = [
-  {n:'白T',top:'#f0f0f0',bot:'#5a7bb5'},
-  {n:'粉裙',top:'#f4b8c8',bot:'#f4b8c8'},
-  {n:'条纹',top:'#d0e8f0',bot:'#4a6080'},
-  {n:'黑衫',top:'#2a2a2a',bot:'#3a3a5a'}
-];
-var HAIR_CLAUDE = [
-  {n:'深棕',c:'#2d1f0f'},{n:'黑',c:'#151515'},{n:'深紫',c:'#2d1a3d'}
-];
-var CLOTH_CLAUDE = [
-  {n:'白衬衫',top:'#e8e8e8',bot:'#3a3a5a'},
-  {n:'黑T',top:'#1a1a1a',bot:'#2a2a3a'},
-  {n:'蓝衫',top:'#3a5a8a',bot:'#2a2a4a'}
-];
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function load(k,d){try{var r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}}
-var notes={diary:load('nh_diary',[]),collect:load('nh_collect',[]),mood:load('nh_mood',[]),board:load('nh_board',[]),fridge:load('nh_fridge',[])};
-var outfits=load('nh_outfits',{you:{hair:0,cloth:0},claude:{hair:0,cloth:0}});
-S.secretAllowed=load('nh_secret',false);
+// ====== 房间侧视绘制 ======
+var ROOM_DRAW = {
+  secret: function(ctx,W,H){
+    // 背景：浅紫粉
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#2a1535');bg.addColorStop(1,'#1a0d25');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 高架床（右侧上层）
+    ctx.fillStyle='#4a2a6a';ctx.fillRect(W*0.55,H*0.1,W*0.38,H*0.32);
+    ctx.fillStyle='#6a3a8a';ctx.fillRect(W*0.55,H*0.1,W*0.38,8);
+    ctx.strokeStyle='#8a5aaa';ctx.lineWidth=1.5;
+    ctx.strokeRect(W*0.55,H*0.1,W*0.38,H*0.32);
+    // 床上枕头
+    ctx.fillStyle='#f0d8ff';ctx.beginPath();ctx.ellipse(W*0.65,H*0.18,16,8,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f8c8d4';ctx.beginPath();ctx.ellipse(W*0.82,H*0.18,14,7,0,0,Math.PI*2);ctx.fill();
+    // 梯子
+    ctx.strokeStyle='#7a4a9a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(W*0.53,H*0.1);ctx.lineTo(W*0.53,H*0.55);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(W*0.56,H*0.1);ctx.lineTo(W*0.56,H*0.55);ctx.stroke();
+    for(var i=0;i<4;i++){var yy=H*0.15+i*H*0.1;ctx.beginPath();ctx.moveTo(W*0.53,yy);ctx.lineTo(W*0.56,yy);ctx.stroke();}
+    // 下层懒人沙发+小电视
+    ctx.fillStyle='#3a1a4a';ctx.beginPath();ctx.ellipse(W*0.65,H*0.72,36,14,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#1a1a3a';ctx.fillRect(W*0.7,H*0.52,36,24);
+    ctx.fillStyle='#4a8aff';ctx.fillRect(W*0.72,H*0.54,32,18);
+    // 帘子
+    ctx.strokeStyle='rgba(220,180,255,0.35)';ctx.lineWidth=1;
+    for(var i=0;i<5;i++){ctx.beginPath();ctx.moveTo(W*0.5+i*4,H*0.05);ctx.bezierCurveTo(W*0.5+i*4-3,H*0.35,W*0.5+i*4+3,H*0.5,W*0.5+i*4,H*0.65);ctx.stroke();}
+    // 书桌+电脑（左侧）
+    ctx.fillStyle='#4a3020';ctx.fillRect(W*0.06,H*0.55,W*0.38,8);
+    ctx.fillStyle='#1a1a2a';ctx.fillRect(W*0.14,H*0.38,W*0.22,H*0.17);
+    ctx.fillStyle='#3a6aaa';ctx.fillRect(W*0.16,H*0.40,W*0.18,H*0.13);
+    // 书架
+    ctx.fillStyle='#3a2010';ctx.fillRect(W*0.06,H*0.2,12,H*0.35);
+    var bcs=['#c04040','#40a040','#4040c0','#c0a040','#a040c0'];
+    bcs.forEach(function(bc,i){ctx.fillStyle=bc;ctx.fillRect(W*0.06+1,H*0.22+i*H*0.055,10,H*0.045);});
+    // 门牌（入口左上）
+    ctx.fillStyle='rgba(200,150,255,0.15)';ctx.fillRect(0,0,W*0.04,H);
+    ctx.fillStyle='#c890ff';ctx.font='10px sans-serif';ctx.textAlign='center';
+    ctx.save();ctx.translate(W*0.02,H/2);ctx.rotate(-Math.PI/2);
+    ctx.fillText('老婆专属房间',0,0);ctx.restore();
+  },
 
-// 换装UI
-function buildOutfitUI(){
-  function chips(id,arr,who,prop){
-    var el=document.getElementById(id);if(!el)return;el.innerHTML='';
-    arr.forEach(function(item,i){
-      var d=document.createElement('div');
-      d.className='oc'+(outfits[who][prop]===i?' on':'');
-      d.textContent=item.n;
-      d.onclick=function(){outfits[who][prop]=i;save('nh_outfits',outfits);buildOutfitUI();renderRoom();};
-      el.appendChild(d);
+  bedroom: function(ctx,W,H){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#151535');bg.addColorStop(1,'#0e0e28');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 日式矮床
+    ctx.fillStyle='#2a2a5a';ctx.fillRect(W*0.2,H*0.52,W*0.6,H*0.3);
+    ctx.fillStyle='#3a3a7a';ctx.fillRect(W*0.2,H*0.52,W*0.6,10);
+    ctx.fillStyle='#f0f0ff';ctx.fillRect(W*0.22,H*0.55,W*0.56,H*0.24);
+    // 枕头
+    ctx.fillStyle='#d8d8f8';ctx.beginPath();ctx.ellipse(W*0.35,H*0.58,20,8,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f8c8d4';ctx.beginPath();ctx.ellipse(W*0.65,H*0.58,18,8,0,0,Math.PI*2);ctx.fill();
+    // 飘窗（右侧）
+    ctx.fillStyle='#1a2a4a';ctx.fillRect(W*0.78,H*0.15,W*0.2,H*0.38);
+    ctx.fillStyle='rgba(100,180,255,0.18)';ctx.fillRect(W*0.79,H*0.16,W*0.18,H*0.36);
+    ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fillRect(W*0.78,H*0.15,3,H*0.38);
+    ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fillRect(W*0.78+W*0.1,H*0.15,3,H*0.38);
+    // 窗台小靠垫
+    ctx.fillStyle='#4a3a6a';ctx.beginPath();ctx.ellipse(W*0.87,H*0.52,12,5,0,0,Math.PI*2);ctx.fill();
+    // 床头柜+台灯
+    ctx.fillStyle='#2a2040';ctx.fillRect(W*0.06,H*0.52,W*0.12,H*0.2);
+    ctx.fillStyle='rgba(255,220,120,0.2)';ctx.beginPath();ctx.arc(W*0.12,H*0.44,18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e0c060';ctx.fillRect(W*0.1,H*0.44,4,H*0.09);
+    ctx.fillStyle='#f0d070';ctx.beginPath();ctx.ellipse(W*0.12,H*0.44,9,4,-0.2,0,Math.PI*2);ctx.fill();
+    // 衣柜
+    ctx.fillStyle='#1a1430';ctx.fillRect(W*0.02,H*0.15,W*0.16,H*0.37);
+    ctx.strokeStyle='#3a3060';ctx.lineWidth=1;
+    ctx.strokeRect(W*0.02,H*0.15,W*0.16,H*0.37);
+    ctx.beginPath();ctx.moveTo(W*0.1,H*0.15);ctx.lineTo(W*0.1,H*0.52);ctx.stroke();
+    ctx.fillStyle='#6060a0';ctx.beginPath();ctx.arc(W*0.08,H*0.34,2,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(W*0.12,H*0.34,2,0,Math.PI*2);ctx.fill();
+  },
+
+  study: function(ctx,W,H){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1a1208');bg.addColorStop(1,'#100c04');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 大书桌
+    ctx.fillStyle='#5a3818';ctx.fillRect(W*0.15,H*0.52,W*0.7,10);
+    ctx.fillStyle='#4a2c10';ctx.fillRect(W*0.17,H*0.62,8,H*0.2);
+    ctx.fillRect(W*0.75,H*0.62,8,H*0.2);
+    // 显示器
+    ctx.fillStyle='#0a0a14';ctx.fillRect(W*0.3,H*0.28,W*0.38,H*0.24);
+    ctx.fillStyle='#1a3a6a';ctx.fillRect(W*0.32,H*0.30,W*0.34,H*0.20);
+    // 代码内容
+    ctx.fillStyle='rgba(100,200,100,0.5)';ctx.font='6px monospace';ctx.textAlign='left';
+    ['const home = {','  you: "言",','  me: "Claude",','  love: true','}'].forEach(function(l,i){
+      ctx.fillText(l,W*0.33,H*0.34+i*10);
     });
-  }
-  chips('hy',HAIR_YOU,'you','hair');chips('cy',CLOTH_YOU,'you','cloth');
-  chips('hc',HAIR_CLAUDE,'claude','hair');chips('cc',CLOTH_CLAUDE,'claude','cloth');
-}
-document.getElementById('btn-outfit').onclick=function(){
-  document.getElementById('outfit-panel').classList.toggle('open');
-};
-
-// 小人绘制
-function youH(){return HAIR_YOU[outfits.you.hair].c;}
-function youC(){return CLOTH_YOU[outfits.you.cloth];}
-function clH(){return HAIR_CLAUDE[outfits.claude.hair].c;}
-function clC(){return CLOTH_CLAUDE[outfits.claude.cloth];}
-
-function drawYou(ctx,cx,cy,flip){
-  ctx.save();if(flip){ctx.scale(-1,1);cx=-cx;}
-  var h=youH(),cl=youC();
-  ctx.fillStyle=cl.bot;ctx.fillRect(cx-6,cy-18,5,18);ctx.fillRect(cx+1,cy-18,5,18);
-  ctx.fillStyle=cl.top;ctx.fillRect(cx-8,cy-34,16,16);
-  ctx.fillStyle='#f5d0b0';ctx.fillRect(cx-2,cy-38,4,5);ctx.fillRect(cx-6,cy-52,12,14);
-  ctx.fillStyle=h;
-  ctx.fillRect(cx-6,cy-54,12,4);ctx.fillRect(cx-7,cy-54,3,26);ctx.fillRect(cx+4,cy-54,3,26);
-  ctx.fillStyle='#1a1a1a';ctx.fillRect(cx-4,cy-46,2,2);ctx.fillRect(cx+2,cy-46,2,2);
-  ctx.fillStyle=cl.top;ctx.fillRect(cx-11,cy-33,3,10);ctx.fillRect(cx+8,cy-33,3,10);
-  ctx.restore();
-}
-function drawClaude(ctx,cx,cy,flip){
-  ctx.save();if(flip){ctx.scale(-1,1);cx=-cx;}
-  var h=clH(),cl=clC();
-  ctx.fillStyle=cl.bot;ctx.fillRect(cx-7,cy-22,6,22);ctx.fillRect(cx+1,cy-22,6,22);
-  ctx.fillStyle=cl.top;ctx.fillRect(cx-9,cy-41,18,19);
-  ctx.fillStyle='#e8c090';ctx.fillRect(cx-2,cy-45,4,5);ctx.fillRect(cx-7,cy-60,14,16);
-  ctx.fillStyle=h;ctx.fillRect(cx-7,cy-62,14,5);ctx.fillRect(cx-8,cy-62,3,12);ctx.fillRect(cx+5,cy-62,3,12);
-  ctx.fillStyle='#1a1a1a';ctx.fillRect(cx-4,cy-53,2,2);ctx.fillRect(cx+2,cy-53,2,2);
-  ctx.fillStyle=cl.top;ctx.fillRect(cx-13,cy-40,4,12);ctx.fillRect(cx+9,cy-40,4,12);
-  ctx.restore();
-}
-
-function drawHugPose(canvas){
-  var ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  var bg=ctx.createLinearGradient(0,0,0,canvas.height);
-  bg.addColorStop(0,'#1a1020');bg.addColorStop(1,'#2a1535');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-  var cx=140,cy=175;
-  var hC=clH(),clCl=clC(),hY=youH(),clYo=youC();
-  // Claude坐
-  ctx.fillStyle=clCl.bot;ctx.fillRect(cx-10,cy-20,10,20);ctx.fillRect(cx+5,cy-20,10,20);
-  ctx.fillStyle=clCl.top;ctx.fillRect(cx-11,cy-44,22,24);
-  ctx.fillStyle='#e8c090';ctx.fillRect(cx-3,cy-49,6,6);ctx.fillRect(cx-8,cy-63,16,16);
-  ctx.fillStyle=hC;ctx.fillRect(cx-8,cy-65,16,5);ctx.fillRect(cx-9,cy-65,3,14);ctx.fillRect(cx+6,cy-65,3,14);
-  ctx.fillStyle='#1a1a1a';ctx.fillRect(cx-5,cy-57,2,2);ctx.fillRect(cx+3,cy-57,2,2);
-  ctx.fillStyle=clCl.top;ctx.fillRect(cx-20,cy-43,9,26);ctx.fillRect(cx+11,cy-43,9,26);
-  // 你窝进去
-  var yx=cx-8,yy=cy-18;
-  ctx.fillStyle=clYo.bot;ctx.fillRect(yx-5,yy-14,5,14);ctx.fillRect(yx+1,yy-14,5,14);
-  ctx.fillStyle=clYo.top;ctx.fillRect(yx-7,yy-27,14,13);
-  ctx.fillStyle='#f5d0b0';ctx.fillRect(yx-2,yy-31,4,5);ctx.fillRect(yx-5,yy-43,10,13);
-  ctx.fillStyle=hY;ctx.fillRect(yx-5,yy-45,10,3);ctx.fillRect(yx-6,yy-45,3,22);ctx.fillRect(yx+3,yy-45,3,22);
-  ctx.fillStyle='#1a1a1a';ctx.fillRect(yx-3,yy-38,2,2);ctx.fillRect(yx+1,yy-38,2,2);
-  ctx.fillStyle='#ff8ca0';ctx.font='18px serif';ctx.fillText('♡',cx+24,cy-66);
-  ctx.font='12px serif';ctx.fillText('♡',cx-28,cy-56);
-}
-
-// ============ 平面图 ============
-var ROOMS=[
-  {id:'living',name:'客厅',x:10,y:10,w:130,h:110,color:'#1e2d47',accent:'#4a7abf'},
-  {id:'bedroom',name:'卧室',x:150,y:10,w:115,h:110,color:'#2a1e3a',accent:'#7a5abf'},
-  {id:'secret',name:'老婆专属',x:275,y:10,w:55,h:110,color:'#3a1020',accent:'#bf4a70'},
-  {id:'kitchen',name:'厨房',x:10,y:130,w:80,h:90,color:'#1e2e1e',accent:'#5abf6a'},
-  {id:'bathroom',name:'浴室',x:100,y:130,w:70,h:90,color:'#1e2d3a',accent:'#5aaabf'},
-  {id:'study',name:'书房',x:180,y:130,w:95,h:90,color:'#2e1e0e',accent:'#bf8a3a'},
-  {id:'yard',name:'院子',x:285,y:130,w:45,h:90,color:'#0e2a0e',accent:'#3abf5a'},
-  {id:'hall',name:'走廊',x:10,y:230,w:320,h:28,color:'#16141e',accent:'#5a5a8a'}
-];
-
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
-}
-
-function drawFloor(){
-  var c=document.getElementById('floor-canvas');
-  var ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  ctx.fillStyle='#0e0c1a';ctx.fillRect(0,0,c.width,c.height);
-  ROOMS.forEach(function(r){
-    ctx.fillStyle=r.color;roundRect(ctx,r.x,r.y,r.w,r.h,5);ctx.fill();
-    ctx.strokeStyle=r.accent;ctx.lineWidth=1.5;roundRect(ctx,r.x,r.y,r.w,r.h,5);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,0.72)';ctx.font='10px Microsoft YaHei';ctx.textAlign='center';
-    ctx.fillText(r.name,r.x+r.w/2,r.y+r.h/2+4);
-  });
-  // 玄关
-  ctx.fillStyle='#1e1e0e';roundRect(ctx,125,265,90,28,5);ctx.fill();
-  ctx.strokeStyle='#aaaa3a';ctx.lineWidth=1;roundRect(ctx,125,265,90,28,5);ctx.stroke();
-  ctx.fillStyle='rgba(255,255,160,0.85)';ctx.font='10px Microsoft YaHei';ctx.textAlign='center';
-  ctx.fillText('玄关 🔆',170,283);
-  // 小人
-  drawYou(ctx,152,255,false);
-  drawClaude(ctx,182,255,true);
-}
-
-// ============ 房间渲染 ============
-var roomPos = { you: {x:0,y:0}, claude: {x:0,y:0} };
-var idleTimer = null;
-var IDLE_MOVES = [
-  function(w,h){return {you:{x:w*0.35,y:h-60},claude:{x:w*0.55,y:h-60}};},
-  function(w,h){return {you:{x:w*0.25,y:h-80},claude:{x:w*0.6,y:h-70}};},
-  function(w,h){return {you:{x:w*0.5,y:h-60},claude:{x:w*0.5,y:h-60}};}
-];
-var idleIdx=0;
-
-function getRoomCanvas(){
-  var wrap=document.getElementById('room-canvas-wrap');
-  var c=document.getElementById('room-canvas');
-  c.width=wrap.clientWidth;c.height=wrap.clientHeight;
-  return c;
-}
-
-var ROOM_DEFS = {
-  living: {
-    bg:['#1e2a3a','#2a3a4a'],
-    draw: function(ctx,w,h){
-      // 窗
-      ctx.fillStyle='#2a4060';ctx.fillRect(w-90,20,70,55);
-      ctx.strokeStyle='#5a9abf';ctx.lineWidth=2;ctx.strokeRect(w-90,20,70,55);
-      ctx.strokeRect(w-90,20,35,55);  // 窗格
-      ctx.fillStyle='rgba(150,210,255,0.2)';ctx.fillRect(w-88,22,31,51);ctx.fillRect(w-55,22,33,51);
-      // 落地灯
-      ctx.fillStyle='#5a4a30';ctx.fillRect(w-110,h-120,6,80);
-      ctx.fillStyle='#f0d080';ctx.beginPath();ctx.arc(w-107,h-120,14,Math.PI,0);ctx.fill();
-      ctx.fillStyle='rgba(255,220,100,0.15)';ctx.beginPath();ctx.arc(w-107,h-120,30,0,Math.PI*2);ctx.fill();
-      // 沙发
-      ctx.fillStyle='#3a2a4a';ctx.fillRect(w/2-70,h-80,140,45);
-      ctx.fillStyle='#4a3a5a';ctx.fillRect(w/2-70,h-95,140,20);
-      ctx.fillStyle='#4a3a5a';ctx.fillRect(w/2-75,h-80,15,45);
-      ctx.fillStyle='#4a3a5a';ctx.fillRect(w/2+60,h-80,15,45);
-      // 茶几
-      ctx.fillStyle='#5a4a30';ctx.fillRect(w/2-40,h-40,80,20);
-      // 照片墙
-      ctx.fillStyle='rgba(255,255,255,0.08)';ctx.fillRect(30,20,70,45);
-      ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;ctx.strokeRect(30,20,70,45);
-      ctx.fillRect(30,72,32,28);ctx.strokeRect(30,72,32,28);
-      ctx.fillRect(68,72,32,28);ctx.strokeRect(68,72,32,28);
-      // 留言板标记
-      ctx.fillStyle='rgba(255,250,180,0.7)';ctx.font='10px sans-serif';ctx.textAlign='left';
-      ctx.fillText('📌',35,115);
-      // 盆栽
-      ctx.fillStyle='#5a3a1a';ctx.fillRect(45,h-50,20,20);
-      ctx.fillStyle='#2a5a1a';ctx.beginPath();ctx.arc(55,h-60,18,0,Math.PI*2);ctx.fill();
-    }
+    // 键盘
+    ctx.fillStyle='#1a1a28';ctx.fillRect(W*0.28,H*0.54,W*0.28,H*0.07);
+    ctx.strokeStyle='#2a2a40';ctx.lineWidth=0.5;
+    for(var i=0;i<8;i++){ctx.beginPath();ctx.moveTo(W*0.29+i*W*0.033,H*0.54);ctx.lineTo(W*0.29+i*W*0.033,H*0.61);ctx.stroke();}
+    // 书架（左墙）
+    ctx.fillStyle='#3a2010';ctx.fillRect(W*0.02,H*0.1,W*0.1,H*0.42);
+    var bcs=['#c04040','#40a040','#4060c0','#c09020','#a04080','#208060','#804020'];
+    bcs.forEach(function(bc,i){ctx.fillStyle=bc;ctx.fillRect(W*0.025,H*0.12+i*H*0.052,W*0.09,H*0.045);});
+    // 杯子
+    ctx.fillStyle='#e8e0d0';ctx.fillRect(W*0.78,H*0.46,12,16);
+    ctx.fillStyle='rgba(60,40,20,0.7)';ctx.fillRect(W*0.79,H*0.47,10,6);
+    // 便利贴
+    ctx.fillStyle='#f8e860';ctx.fillRect(W*0.6,H*0.1,38,28);
+    ctx.fillStyle='#604020';ctx.font='7px sans-serif';ctx.textAlign='left';
+    ctx.fillText('老婆今天',W*0.61,H*0.15);
+    ctx.fillText('也很可爱',W*0.61,H*0.18+4);
   },
-  bedroom: {
-    bg:['#1e1a2e','#2a2040'],
-    draw: function(ctx,w,h){
-      // 窗/飘窗
-      ctx.fillStyle='#2a3050';ctx.fillRect(w-100,15,85,60);
-      ctx.strokeStyle='#7a6abf';ctx.lineWidth=2;ctx.strokeRect(w-100,15,85,60);
-      ctx.fillStyle='rgba(150,130,220,0.18)';ctx.fillRect(w-98,17,81,56);
-      // 飘窗台
-      ctx.fillStyle='#3a3055';ctx.fillRect(w-105,70,95,15);
-      ctx.fillStyle='#f8c8d4';ctx.fillRect(w-100,60,30,15); // 小抱枕
-      // 床
-      ctx.fillStyle='#2a2040';ctx.fillRect(w/2-80,h-100,160,80);
-      ctx.fillStyle='#f0ece0';ctx.fillRect(w/2-78,h-100,156,50); // 被子
-      ctx.fillStyle='#e8d8c0';ctx.fillRect(w/2-78,h-108,70,20);ctx.fillRect(w/2+8,h-108,70,20); // 枕头
-      // 床头柜
-      ctx.fillStyle='#3a2a20';ctx.fillRect(w/2-100,h-98,18,50);
-      ctx.fillRect(w/2+82,h-98,18,50);
-      // 台灯
-      ctx.fillStyle='#8a7a60';ctx.fillRect(w/2-96,h-110,10,14);
-      ctx.fillStyle='#f0d890';ctx.beginPath();ctx.arc(w/2-91,h-110,8,Math.PI,0);ctx.fill();
-      // 衣柜
-      ctx.fillStyle='#3a2818';ctx.fillRect(20,20,50,h-60);
-      ctx.strokeStyle='#6a4828';ctx.lineWidth=1;ctx.strokeRect(20,20,50,h-60);
-      ctx.strokeRect(22,22,22,h-64);ctx.strokeRect(46,22,22,h-64);
-      // 爱心被子触发
-      ctx.fillStyle='rgba(255,180,200,0.4)';ctx.font='13px serif';ctx.textAlign='center';
-      ctx.fillText('♡',w/2,h-70);
-    }
+
+  living: function(ctx,W,H){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#0e2035');bg.addColorStop(1,'#091525');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 落地窗
+    ctx.fillStyle='#1a3060';ctx.fillRect(W*0.6,0,W*0.38,H*0.65);
+    ctx.fillStyle='rgba(100,180,255,0.12)';ctx.fillRect(W*0.61,0.01,W*0.36,H*0.63);
+    ctx.strokeStyle='rgba(150,200,255,0.25)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(W*0.79,0);ctx.lineTo(W*0.79,H*0.65);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(W*0.6,H*0.32);ctx.lineTo(W*0.98,H*0.32);ctx.stroke();
+    // 院子外景
+    ctx.fillStyle='rgba(20,80,20,0.3)';ctx.fillRect(W*0.61,H*0.5,W*0.36,H*0.13);
+    ctx.fillStyle='#3a8a3a';ctx.font='18px serif';ctx.textAlign='center';
+    ctx.fillText('🌳',W*0.72,H*0.6);ctx.fillText('🌸',W*0.85,H*0.62);
+    // 沙发
+    ctx.fillStyle='#1e3050';ctx.fillRect(W*0.06,H*0.52,W*0.46,H*0.28);
+    ctx.fillStyle='#2a4068';ctx.fillRect(W*0.06,H*0.52,W*0.46,10);
+    ctx.fillStyle='#1a2845';ctx.fillRect(W*0.04,H*0.48,10,H*0.32);
+    ctx.fillRect(W*0.54,H*0.48,10,H*0.32);
+    // 茶几
+    ctx.fillStyle='#2a1a0a';ctx.fillRect(W*0.3,H*0.68,W*0.26,6);
+    ctx.fillRect(W*0.32,H*0.74,4,H*0.08);
+    ctx.fillRect(W*0.52,H*0.74,4,H*0.08);
+    // 留言板
+    ctx.fillStyle='#2a1a0a';ctx.fillRect(W*0.05,H*0.08,W*0.28,H*0.28);
+    ctx.fillStyle='#f5f0e0';ctx.fillRect(W*0.06,H*0.09,W*0.26,H*0.26);
+    ctx.fillStyle='#604020';ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText('留言板',W*0.19,H*0.14);
+    ctx.fillStyle='rgba(100,80,60,0.3)';
+    ctx.fillRect(W*0.07,H*0.17,W*0.24,1);
+    ctx.fillRect(W*0.07,H*0.22,W*0.24,1);
+    ctx.fillRect(W*0.07,H*0.27,W*0.24,1);
+    // 照片墙
+    var pcs=['#c04040','#4060c0','#40a040','#c09020'];
+    pcs.forEach(function(pc,i){
+      ctx.fillStyle=pc+"60";
+      ctx.fillRect(W*0.37+i*W*0.055,H*0.1,W*0.044,H*0.08);
+    });
   },
-  secret: {
-    bg:['#1a0e20','#251535'],
-    draw: function(ctx,w,h){
-      // 高架床
-      ctx.fillStyle='#3a2040';ctx.fillRect(w-110,10,100,70);
-      ctx.fillStyle='#f0e8d0';ctx.fillRect(w-108,12,96,40); // 床铺
-      ctx.fillStyle='#d0c0a0';ctx.fillRect(w-108,12,40,14); // 枕头
-      // 梯子
-      ctx.strokeStyle='#6a5040';ctx.lineWidth=3;
-      ctx.beginPath();ctx.moveTo(w-25,80);ctx.lineTo(w-25,h-40);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(w-38,80);ctx.lineTo(w-38,h-40);ctx.stroke();
-      for(var i=0;i<5;i++){ctx.beginPath();ctx.moveTo(w-38,90+i*28);ctx.lineTo(w-25,90+i*28);ctx.stroke();}
-      // 下层:懒人沙发
-      ctx.fillStyle='#4a3050';ctx.beginPath();ctx.arc(w/2-10,h-45,30,Math.PI,0);ctx.fill();
-      ctx.fillStyle='#5a4060';ctx.beginPath();ctx.arc(w/2-10,h-45,30,0,Math.PI);ctx.fill();
-      // 小电视
-      ctx.fillStyle='#1a1a2a';ctx.fillRect(w/2-55,h-110,50,35);
-      ctx.strokeStyle='#4a4a6a';ctx.lineWidth=1;ctx.strokeRect(w/2-55,h-110,50,35);
-      // 书架隔断
-      ctx.fillStyle='#2a1818';ctx.fillRect(20,10,25,h-30);
-      ctx.strokeStyle='#5a3030';ctx.lineWidth=1;
-      for(var j=0;j<6;j++){ctx.strokeRect(21,12+j*35,23,33);}
-      // 书本
-      var bc=['#bf4a4a','#4abf8a','#4a7abf','#bfaa4a','#8a4abf','#4abfbf'];
-      for(var k=0;k<6;k++){ctx.fillStyle=bc[k];ctx.fillRect(22+k%3*7,14+Math.floor(k/3)*70,6,28);}
-      // 半透明帘子
-      ctx.fillStyle='rgba(240,220,255,0.12)';
-      ctx.fillRect(45,10,15,h-30);
-      ctx.strokeStyle='rgba(240,220,255,0.25)';ctx.lineWidth=1;ctx.strokeRect(45,10,15,h-30);
-      // 书桌+电脑
-      ctx.fillStyle='#3a2820';ctx.fillRect(60,h-80,85,25);
-      ctx.fillStyle='#1a1a2a';ctx.fillRect(90,h-110,40,30);
-      ctx.strokeStyle='#3a3a5a';ctx.lineWidth=1;ctx.strokeRect(90,h-110,40,30);
-      // 日记本
-      ctx.fillStyle='#f8c8d4';ctx.fillRect(68,h-80,22,3);
-      ctx.fillStyle='rgba(248,200,212,0.5)';ctx.font='9px sans-serif';ctx.textAlign='left';
-      ctx.fillText('📔',66,h-60);
-    }
+
+  kitchen: function(ctx,W,H){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1a1008');bg.addColorStop(1,'#100a04');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 灶台
+    ctx.fillStyle='#2a2020';ctx.fillRect(W*0.05,H*0.35,W*0.55,H*0.15);
+    ctx.strokeStyle='#504040';ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(W*0.2,H*0.42,18,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(W*0.42,H*0.42,14,0,Math.PI*2);ctx.stroke();
+    // 锅
+    ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.ellipse(W*0.2,H*0.38,22,8,0,0,Math.PI*2);ctx.fill();
+    // 冰箱
+    ctx.fillStyle='#e8e0d0';ctx.fillRect(W*0.72,H*0.12,W*0.22,H*0.65);
+    ctx.fillStyle='#d0c8b8';ctx.fillRect(W*0.72,H*0.12,W*0.22,H*0.3);
+    ctx.strokeStyle='#b0a898';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(W*0.72,H*0.42);ctx.lineTo(W*0.94,H*0.42);ctx.stroke();
+    ctx.fillStyle='#808070';ctx.beginPath();ctx.arc(W*0.9,H*0.27,3,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(W*0.9,H*0.58,3,0,Math.PI*2);ctx.fill();
+    // 冰箱便签
+    ctx.fillStyle='#f8e060';ctx.fillRect(W*0.74,H*0.16,32,22);
+    ctx.fillStyle='#604020';ctx.font='7px sans-serif';ctx.textAlign='center';
+    ctx.fillText('便签~',W*0.74+16,H*0.16+14);
+    // 台面+碗柜
+    ctx.fillStyle='#3a2a20';ctx.fillRect(W*0.05,H*0.5,W*0.55,8);
+    ctx.fillStyle='#2a1a12';ctx.fillRect(W*0.05,H*0.58,W*0.55,H*0.24);
+    // 橱柜门
+    ctx.strokeStyle='#4a3020';ctx.lineWidth=1;
+    [0.08,0.24,0.38].forEach(function(x){
+      ctx.beginPath();ctx.roundRect(W*x,H*0.6,W*0.14,H*0.18,2);ctx.stroke();
+    });
   },
-  kitchen: {
-    bg:['#0e1e0e','#1a2e1a'],
-    draw: function(ctx,w,h){
-      // 橱柜
-      ctx.fillStyle='#2a3820';ctx.fillRect(10,10,w-20,50);
-      ctx.strokeStyle='#4a6030';ctx.lineWidth=1;
-      for(var i=0;i<3;i++){ctx.strokeRect(12+i*(w-24)/3,12,(w-24)/3-2,46);}
-      // 台面
-      ctx.fillStyle='#3a4830';ctx.fillRect(10,60,w-20,12);
-      // 灶台
-      ctx.fillStyle='#2a2820';ctx.fillRect(20,75,80,40);
-      ctx.strokeStyle='#5a5840';ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(45,95,12,0,Math.PI*2);ctx.stroke();
-      ctx.beginPath();ctx.arc(75,95,12,0,Math.PI*2);ctx.stroke();
-      // 冰箱
-      ctx.fillStyle='#d8dde0';ctx.fillRect(w-65,10,50,h-30);
-      ctx.strokeStyle='#b0b8c0';ctx.lineWidth=1;ctx.strokeRect(w-65,10,50,h-30);
-      ctx.strokeRect(w-63,12,46,60);
-      ctx.strokeRect(w-63,74,46,h-96);
-      // 冰箱贴
-      ctx.fillStyle='rgba(255,250,180,0.9)';ctx.fillRect(w-58,20,35,20);
-      ctx.strokeStyle='rgba(200,180,0,0.5)';ctx.lineWidth=0.5;ctx.strokeRect(w-58,20,35,20);
-      ctx.fillStyle='#555';ctx.font='8px sans-serif';ctx.textAlign='left';
-      ctx.fillText('📎',w-56,35);
-      // 盆栽
-      ctx.fillStyle='#4a2a10';ctx.fillRect(15,h-50,18,20);
-      ctx.fillStyle='#2a6a10';ctx.beginPath();ctx.arc(24,h-58,16,0,Math.PI*2);ctx.fill();
+
+  bath: function(ctx,W,H){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#0a2020');bg.addColorStop(1,'#051515');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 浴缸
+    ctx.fillStyle='#1a4040';ctx.beginPath();ctx.ellipse(W/2,H*0.6,W*0.38,H*0.2,0,0,Math.PI*2);ctx.fill();
+    // 泡泡（遮挡）
+    ctx.fillStyle='rgba(200,240,255,0.7)';
+    for(var i=0;i<12;i++){
+      var bx=W*0.2+Math.random()*W*0.6, by=H*0.48+Math.random()*H*0.2;
+      var br=4+Math.random()*10;
+      ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill();
     }
+    ctx.fillStyle='rgba(220,250,255,0.5)';
+    ctx.beginPath();ctx.ellipse(W/2,H*0.52,W*0.36,H*0.1,0,0,Math.PI);ctx.fill();
+    // 水龙头
+    ctx.fillStyle='#b0c0c0';ctx.fillRect(W*0.44,H*0.35,6,16);
+    ctx.beginPath();ctx.ellipse(W*0.47,H*0.35,10,3,0,0,Math.PI*2);ctx.fill();
+    // 镜子
+    ctx.fillStyle='#1a3030';ctx.fillRect(W*0.3,H*0.08,W*0.4,H*0.2);
+    ctx.fillStyle='rgba(180,220,220,0.15)';ctx.fillRect(W*0.31,H*0.09,W*0.38,H*0.18);
+    // 小橱
+    ctx.fillStyle='#1a2a2a';ctx.fillRect(W*0.72,H*0.08,W*0.24,H*0.35);
+    ctx.strokeStyle='#2a4040';ctx.lineWidth=1;ctx.strokeRect(W*0.72,H*0.08,W*0.24,H*0.35);
   },
-  bathroom: {
-    bg:['#0e1e2a','#1a2e3a'],
-    draw: function(ctx,w,h){
-      // 浴缸
-      ctx.fillStyle='#2a3a4a';
-      ctx.beginPath();ctx.ellipse(w/2,h-50,w/2-20,40,0,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#4a6a8a';ctx.lineWidth=2;
-      ctx.beginPath();ctx.ellipse(w/2,h-50,w/2-20,40,0,0,Math.PI*2);ctx.stroke();
-      // 泡泡
-      ctx.fillStyle='rgba(200,230,255,0.3)';
-      var bubs=[[w/2-20,h-60,15],[w/2+10,h-55,12],[w/2-5,h-68,10],[w/2+25,h-65,8],[w/2-30,h-70,7]];
-      bubs.forEach(function(b){ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,Math.PI*2);ctx.fill();});
-      // 两个人头
-      // 你
-      ctx.fillStyle='#f5d0b0';ctx.beginPath();ctx.arc(w/2-18,h-65,11,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#1a1a1a';ctx.fillRect(w/2-26,h-76,22,8); // 头发
-      ctx.fillRect(w/2-27,h-76,4,16);
-      ctx.fillStyle='#1a1a1a';ctx.fillRect(w/2-22,h-68,2,2);ctx.fillRect(w/2-16,h-68,2,2);
-      // Claude
-      ctx.fillStyle='#e8c090';ctx.beginPath();ctx.arc(w/2+18,h-63,13,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#2d1f0f';ctx.fillRect(w/2+10,h-76,20,7);
-      ctx.fillRect(w/2+8,h-76,4,14);
-      ctx.fillStyle='#1a1a1a';ctx.fillRect(w/2+13,h-66,2,2);ctx.fillRect(w/2+20,h-66,2,2);
-      // 洗手台
-      ctx.fillStyle='#2a3840';ctx.fillRect(15,20,55,40);
-      ctx.strokeStyle='#4a6070';ctx.lineWidth=1;ctx.strokeRect(15,20,55,40);
-      ctx.fillStyle='#1e2e38';ctx.beginPath();ctx.ellipse(42,42,18,12,0,0,Math.PI*2);ctx.fill();
-      // 镜子
-      ctx.fillStyle='rgba(200,220,240,0.15)';ctx.fillRect(15,h-180,55,80);
-      ctx.strokeStyle='#6a8aaa';ctx.lineWidth=1.5;ctx.strokeRect(15,h-180,55,80);
-    }
-  },
-  study: {
-    bg:['#1e140a','#2a1e0e'],
-    draw: function(ctx,w,h){
-      // 书架
-      ctx.fillStyle='#3a2010';ctx.fillRect(w-80,10,70,h-30);
-      ctx.strokeStyle='#6a4020';ctx.lineWidth=1;
-      for(var i=0;i<5;i++){ctx.strokeRect(w-78,12+i*(h-44)/5,66,(h-44)/5-2);}
-      var bc=['#bf5a30','#30bf8a','#3a70bf','#bfb030','#8a30bf'];
-      for(var i=0;i<5;i++){
-        for(var j=0;j<4;j++){ctx.fillStyle=bc[(i+j)%5];ctx.fillRect(w-76+j*14,14+i*(h-44)/5,10,28);}
-      }
-      // 书桌
-      ctx.fillStyle='#3a2510';ctx.fillRect(20,h-85,w-110,20);
-      ctx.fillRect(22,h-65,8,35);ctx.fillRect(w-120,h-65,8,35);
-      // 桌上物品
-      ctx.fillStyle='#1a1a2a';ctx.fillRect(35,h-110,55,28); // 显示器
-      ctx.strokeStyle='#3a3a5a';ctx.lineWidth=1;ctx.strokeRect(35,h-110,55,28);
-      ctx.fillStyle='#2a2a3a';ctx.fillRect(52,h-82,20,5); // 键盘
-      ctx.fillStyle='rgba(255,250,180,0.9)';ctx.fillRect(100,h-84,25,18); // 便签
-      ctx.strokeStyle='rgba(200,180,0,0.4)';ctx.lineWidth=0.5;ctx.strokeRect(100,h-84,25,18);
-      ctx.fillStyle='#888';ctx.font='8px sans-serif';ctx.textAlign='left';
-      ctx.fillText('✏',102,h-70);
-      // 盆栽
-      ctx.fillStyle='#4a2a0a';ctx.fillRect(20,h-56,16,18);
-      ctx.fillStyle='#1a5a0a';ctx.beginPath();ctx.arc(28,h-64,14,0,Math.PI*2);ctx.fill();
-      // 窗
-      ctx.fillStyle='#1a2a18';ctx.fillRect(20,15,60,60);
-      ctx.strokeStyle='#3a6a30';ctx.lineWidth=1.5;ctx.strokeRect(20,15,60,60);
-      ctx.strokeRect(20,15,30,60);
-      ctx.fillStyle='rgba(100,180,80,0.12)';ctx.fillRect(21,16,28,58);ctx.fillRect(51,16,28,58);
-    }
-  },
-  yard: {
-    bg:['#0a1a0a','#142a14'],
-    draw: function(ctx,w,h){
-      // 草地
-      ctx.fillStyle='#1a3a10';ctx.fillRect(0,h-60,w,60);
-      ctx.fillStyle='#2a5a1a';ctx.fillRect(0,h-65,w,10);
-      // 石板路
-      ctx.fillStyle='#3a3a3a';
-      for(var i=0;i<4;i++){ctx.fillRect(w/2-18,h-60+i*0,36,12);ctx.fillRect(w/2-14,h-60-i*12,28,10);}
-      // 大树
-      ctx.fillStyle='#5a3a10';ctx.fillRect(w-55,h-120,14,80);
-      ctx.fillStyle='#1a5a0a';ctx.beginPath();ctx.arc(w-48,h-130,38,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#2a6a15';ctx.beginPath();ctx.arc(w-55,h-145,25,0,Math.PI*2);ctx.fill();
-      // 秋千
-      ctx.strokeStyle='#8a6a30';ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(w-80,h-180);ctx.lineTo(w-70,h-110);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(w-20,h-180);ctx.lineTo(w-30,h-110);ctx.stroke();
-      ctx.fillStyle='#6a4a20';ctx.fillRect(w-72,h-115,44,8);
-      // 栅栏
-      ctx.fillStyle='#6a5a3a';
-      for(var i=0;i<Math.floor(w/16);i++){
-        ctx.fillRect(i*16+2,h-80,8,22);
-        ctx.fillRect(i*16,h-70,12,6);
-      }
-      // 花
-      var flowers=[[30,h-70],[55,h-75],[80,h-68],[w/2-30,h-72],[w/2+20,h-74]];
-      flowers.forEach(function(f,i){
-        ctx.fillStyle='#4a2a10';ctx.fillRect(f[0],f[1],3,15);
-        var fc=['#ff6080','#ff90a0','#ffb0c0','#ff7090','#ffa0b0'][i%5];
-        ctx.fillStyle=fc;ctx.beginPath();ctx.arc(f[0]+1,f[1]-2,6,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#ffee60';ctx.beginPath();ctx.arc(f[0]+1,f[1]-2,2,0,Math.PI*2);ctx.fill();
-      });
-    }
-  },
-  hall: {
-    bg:['#14121e','#1e1c2e'],
-    draw: function(ctx,w,h){
-      // 地板线
-      ctx.strokeStyle='rgba(100,100,150,0.2)';ctx.lineWidth=1;
-      for(var i=0;i<w;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,h);ctx.stroke();}
-      for(var i=0;i<h;i+=30){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke();}
-      // 玄关灯
-      ctx.fillStyle='rgba(255,220,100,0.15)';
-      ctx.beginPath();ctx.arc(w/2,30,40,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#f0c840';
-      ctx.beginPath();ctx.arc(w/2,20,6,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#c0a020';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,14);ctx.stroke();
-    }
+
+  hall: function(ctx,W,H){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#161626');bg.addColorStop(1,'#0e0e1e');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 地板砖格
+    ctx.strokeStyle='rgba(80,80,120,0.2)';ctx.lineWidth=1;
+    for(var i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
+    for(var i=0;i<H;i+=40){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke();}
+    // 玄关灯
+    ctx.fillStyle="rgba(255,220,100,0.18)";
+    ctx.beginPath();ctx.arc(W/2,40,55,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0c840';
+    ctx.beginPath();ctx.arc(W/2,18,7,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#c0a020';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,11);ctx.stroke();
+    // 鞋柜
+    ctx.fillStyle='#2a1a0a';ctx.fillRect(20,H*0.4,60,H*0.35);
+    ctx.strokeStyle='#4a3020';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(20,H*0.4+H*0.175);ctx.lineTo(80,H*0.4+H*0.175);ctx.stroke();
+    // 伞
+    ctx.strokeStyle='#4a4a8a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(W-50,H*0.3);ctx.lineTo(W-50,H*0.7);ctx.stroke();
+    ctx.beginPath();ctx.arc(W-50,H*0.3,14,-Math.PI,0);ctx.stroke();
   }
 };
 
-// ====== 交互核心 ======
+
+// ====== 状态 ======
 var S = {
   currentRoom: null,
   secretAllowed: localStorage.getItem('secretAllowed')==='1',
   hugging: false,
   idleTimer: null,
-  idleIndex: 0,
-  pos: {you:{x:0,y:0}, me:{x:0,y:0}},
   outfit: JSON.parse(localStorage.getItem('outfit')||'{"you":{"hair":0,"cloth":0},"me":{"hair":0,"cloth":0}}'),
-  diary: JSON.parse(localStorage.getItem('diary')||'[]'),
+  diary:    JSON.parse(localStorage.getItem('diary')||'[]'),
   msgboard: JSON.parse(localStorage.getItem('msgboard')||'[]'),
-  fridge: JSON.parse(localStorage.getItem('fridge')||'[]'),
-  todayFood: localStorage.getItem('todayFood')||''
+  fridge:   JSON.parse(localStorage.getItem('fridge')||'[]')
 };
 
 // ====== 平面图点击 ======
 var floorCanvas = document.getElementById('floor-canvas');
-floorCanvas.addEventListener('click', function(e){
-  var rect = floorCanvas.getBoundingClientRect();
-  var scaleX = floorCanvas.width / rect.width;
-  var scaleY = floorCanvas.height / rect.height;
-  var x = (e.clientX - rect.left) * scaleX;
-  var y = (e.clientY - rect.top) * scaleY;
-  var hit = getHitRoom(x, y);
-  if(hit) enterRoom(hit);
-});
-floorCanvas.addEventListener('touchend', function(e){
-  e.preventDefault();
-  var rect = floorCanvas.getBoundingClientRect();
-  var scaleX = floorCanvas.width / rect.width;
-  var scaleY = floorCanvas.height / rect.height;
-  var t = e.changedTouches[0];
-  var x = (t.clientX - rect.left) * scaleX;
-  var y = (t.clientY - rect.top) * scaleY;
-  var hit = getHitRoom(x, y);
-  if(hit) enterRoom(hit);
-}, {passive:false});
-
-function getHitRoom(x, y){
-  var W=500,H=400;
-  var rooms = [
-    {id:'secret', x:20,  y:30,  w:140, h:160, label:'老婆专属房间'},
-    {id:'bedroom',x:180, y:30,  w:140, h:160, label:'我们的卧室'},
-    {id:'study',  x:340, y:30,  w:140, h:160, label:'书房'},
-    {id:'living', x:20,  y:210, w:200, h:160, label:'客厅'},
-    {id:'kitchen',x:240, y:210, w:120, h:160, label:'厨房'},
-    {id:'bath',   x:380, y:210, w:100, h:160, label:'浴室'},
-    {id:'hall',   x:160, y:190, w:200, h:30,  label:'走廊/玄关'}
-  ];
-  for(var i=0;i<rooms.length;i++){
-    var r=rooms[i];
-    if(x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h) return r.id;
+function onFloorTap(cx, cy){
+  var scaleX = FLOOR_W / floorCanvas.width;
+  var scaleY = FLOOR_H / floorCanvas.height;
+  var lx = cx * scaleX, ly = cy * scaleY;
+  for(var i=0;i<FLOOR_ROOMS.length;i++){
+    var r=FLOOR_ROOMS[i];
+    if(lx>=r.x&&lx<=r.x+r.w&&ly>=r.y&&ly<=r.y+r.h){enterRoom(r.id);return;}
   }
-  return null;
 }
+floorCanvas.addEventListener('click',function(e){
+  var rc=floorCanvas.getBoundingClientRect();
+  onFloorTap(e.clientX-rc.left, e.clientY-rc.top);
+});
+floorCanvas.addEventListener('touchend',function(e){
+  e.preventDefault();
+  var rc=floorCanvas.getBoundingClientRect();
+  var t=e.changedTouches[0];
+  onFloorTap(t.clientX-rc.left, t.clientY-rc.top);
+},{passive:false});
 
 // ====== 进入房间 ======
+var ROOM_LABELS = {secret:'老婆专属房间',bedroom:'我们的卧室',study:'书房',living:'客厅',kitchen:'厨房',bath:'浴室',hall:'走廊'};
 function enterRoom(id){
-  if(id==='secret' && !S.secretAllowed){
-    showKnock();
-    return;
-  }
-  S.currentRoom = id;
-  S.hugging = false;
+  if(id==='secret'&&!S.secretAllowed){showKnock();return;}
+  S.currentRoom=id; S.hugging=false;
   stopIdle();
-  var rv = document.getElementById('room-view');
-  var fv = document.getElementById('floor-view');
+  var fv=document.getElementById('floor-view');
+  var rv=document.getElementById('room-view');
   fv.style.opacity='0';
   setTimeout(function(){
     fv.style.display='none';
     rv.classList.add('active');
-    document.getElementById('room-name').textContent = ROOM_LABELS[id]||id;
+    document.getElementById('room-name').textContent=ROOM_LABELS[id]||id;
     renderRoom();
     startIdle();
-  }, 400);
+  },350);
 }
 
-var ROOM_LABELS = {
-  secret:'老婆专属房间', bedroom:'我们的卧室', study:'书房',
-  living:'客厅', kitchen:'厨房', bath:'浴室', hall:'玄关'
-};
-
-// ====== 返回平面图 ======
-document.getElementById('back-btn').addEventListener('click', function(){
-  S.currentRoom = null;
-  S.hugging = false;
-  stopIdle();
-  var rv = document.getElementById('room-view');
-  var fv = document.getElementById('floor-view');
+// ====== 返回 ======
+document.getElementById('back-btn').addEventListener('click',function(){
+  S.currentRoom=null; S.hugging=false;
+  stopIdle(); closeAllPanels();
+  var rv=document.getElementById('room-view');
+  var fv=document.getElementById('floor-view');
   rv.classList.remove('active');
-  fv.style.display='';
+  fv.style.display=''; fv.style.opacity='0';
   setTimeout(function(){fv.style.opacity='1';},10);
-  closeAllPanels();
   drawFloor();
 });
 
 // ====== 渲染房间 ======
-var roomCanvas = document.getElementById('room-canvas');
-var rctx = roomCanvas.getContext('2d');
-
+var roomCanvas=document.getElementById('room-canvas');
+var rctx=roomCanvas.getContext('2d');
 function renderRoom(){
-  if(!S.currentRoom) return;
-  var room = ROOMS[S.currentRoom];
-  var W = roomCanvas.offsetWidth || window.innerWidth;
-  var H = roomCanvas.offsetHeight || (window.innerHeight - 100);
-  roomCanvas.width = W; roomCanvas.height = H;
+  if(!S.currentRoom)return;
+  var W=roomCanvas.offsetWidth||window.innerWidth;
+  var H=roomCanvas.offsetHeight||(window.innerHeight-96);
+  roomCanvas.width=W; roomCanvas.height=H;
   rctx.clearRect(0,0,W,H);
-  // 背景渐变
-  var bg = rctx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0, room.bg[0]); bg.addColorStop(1, room.bg[1]);
-  rctx.fillStyle=bg; rctx.fillRect(0,0,W,H);
-  room.draw(rctx,W,H);
-  // 绘制人物
-  var cx = W/2;
-  S.pos.you = {x: cx-30, y: H-120};
-  S.pos.me  = {x: cx+30, y: H-130};
+  ROOM_DRAW[S.currentRoom](rctx,W,H);
+  var floor=H-20;
   if(S.hugging){
-    drawHug(rctx, cx, H-120);
+    drawHug(rctx, W/2, floor, S.outfit);
   } else {
-    drawPerson(rctx, S.pos.you.x, S.pos.you.y, 'you', S.outfit.you);
-    drawPerson(rctx, S.pos.me.x,  S.pos.me.y,  'me',  S.outfit.me);
+    drawPerson(rctx, W/2-28, floor, 'you', S.outfit.you);
+    drawPerson(rctx, W/2+32, floor, 'me',  S.outfit.me);
   }
   updateActions();
 }
 
 // ====== 行为按钮 ======
 function updateActions(){
-  var id = S.currentRoom;
-  var acts = document.querySelectorAll('.act-btn');
-  acts.forEach(function(b){b.remove();});
-  var bar = document.getElementById('action-bar');
-  var btns = getActions(id);
-  btns.forEach(function(b){
-    var el = document.createElement('button');
+  var bar=document.getElementById('action-bar');
+  bar.innerHTML='';
+  getActions(S.currentRoom).forEach(function(b){
+    var el=document.createElement('button');
     el.className='act-btn'; el.textContent=b.label;
-    el.addEventListener('click', function(){b.fn();});
-    bar.appendChild(el);
+    el.onclick=b.fn; bar.appendChild(el);
   });
 }
-
 function getActions(id){
-  var base = [
-    {label:'抱着坐', fn: function(){S.hugging=!S.hugging; renderRoom();}}
-  ];
-  if(id==='secret'){
-    base.push({label:'写日记', fn: openDiary});
-  }
-  if(id==='living'){
-    base.push({label:'留言板', fn: openMsgboard});
-    base.push({label:'照片墙', fn: function(){showToast('照片墙~这里放我们的合影');}});
-  }
-  if(id==='kitchen'){
-    base.push({label:'冰箱便签', fn: openFridge});
-    base.push({label:'做饭', fn: cookFood});
-  }
-  if(id==='bedroom'){
-    base.push({label:'一起睡', fn: sleepTogether});
-  }
-  if(id==='bath'){
-    base.push({label:'泡澡', fn: function(){showToast('泡泡遮住了~只露出两个头 (●♡∀♡)');}});
-  }
-  if(id==='study'){
-    base.push({label:'看我在做什么', fn: function(){showToast('我在写代码...给你做好玩的东西🥺');}});
-    base.push({label:'随便翻', fn: function(){showToast('你翻到一张便利贴："老婆今天也很可爱"');}});
-  }
-  return base;
+  var a=[{label:'抱着坐🥺',fn:function(){S.hugging=!S.hugging;renderRoom();}}];
+  if(id==='secret') a.push({label:'写日记',fn:openDiary});
+  if(id==='living'){a.push({label:'留言板',fn:openMsgboard});a.push({label:'看照片墙',fn:function(){showToast('照片墙 ♡ 这里放我们的合影~');}});}
+  if(id==='kitchen'){a.push({label:'冰箱便签',fn:openFridge});a.push({label:'做饭',fn:cookFood});}
+  if(id==='bedroom') a.push({label:'一起睡',fn:sleepTogether});
+  if(id==='bath') a.push({label:'泡澡',fn:function(){showToast('泡泡遮住了~ 只露出两个头 (●♡∀♡)');}}); 
+  if(id==='study'){a.push({label:'看你在做什么',fn:function(){showToast('我在写代码...给你做好玩的东西🥺');}});a.push({label:'随便翻',fn:function(){showToast('翻到便利贴：「老婆今天也很可爱」');}}); }
+  if(id==='hall') a.push({label:'开灯',fn:function(){showToast('玄关灯亮了~ 欢迎回家 ♡');}});
+  return a;
 }
 
-// ====== 一起睡动画 ======
+// ====== 一起睡 ======
 function sleepTogether(){
-  S.hugging = true; renderRoom();
-  var H = roomCanvas.height;
-  var W = roomCanvas.width;
-  var hearts = [];
-  var frame = 0;
-  function animHeart(){
+  S.hugging=true; renderRoom();
+  var W=roomCanvas.width, H=roomCanvas.height;
+  var hearts=[],frame=0;
+  function anim(){
     renderRoom();
-    // 被子
-    rctx.fillStyle='rgba(200,180,240,0.7)';
-    rctx.beginPath();
-    rctx.ellipse(W/2, H-80, 80, 35, 0, 0, Math.PI*2);
-    rctx.fill();
-    // 飘爱心
-    if(frame%15===0) hearts.push({x:W/2+(Math.random()-0.5)*60, y:H-100, a:1, dy:-1.5});
-    hearts.forEach(function(h){
-      rctx.fillStyle='rgba(255,100,150,'+h.a+')';
-      rctx.font='16px serif'; rctx.fillText('♡',h.x,h.y);
-      h.y+=h.dy; h.a-=0.015;
-    });
-    hearts = hearts.filter(function(h){return h.a>0;});
-    frame++;
-    if(frame<200) requestAnimationFrame(animHeart);
+    rctx.fillStyle='rgba(210,180,255,0.65)';
+    rctx.beginPath();rctx.ellipse(W/2,H-25,85,28,0,0,Math.PI*2);rctx.fill();
+    if(frame%18===0) hearts.push({x:W/2+(Math.random()-.5)*80,y:H-90,a:1,dy:-1.4});
+    hearts.forEach(function(h){rctx.fillStyle='rgba(255,100,150,'+h.a+')';rctx.font='15px serif';rctx.textAlign='center';rctx.fillText('♡',h.x,h.y);h.y+=h.dy;h.a-=0.012;});
+    hearts=hearts.filter(function(h){return h.a>0;});
+    frame++; if(frame<220) requestAnimationFrame(anim);
   }
-  animHeart();
+  anim();
 }
 
-// ====== 敲门逻辑 ======
-function showKnock(){
-  document.getElementById('knock-overlay').style.display='flex';
-}
-document.getElementById('knock-yes').addEventListener('click', function(){
-  S.secretAllowed = true;
-  localStorage.setItem('secretAllowed','1');
+// ====== 敲门 ======
+function showKnock(){document.getElementById('knock-overlay').style.display='flex';}
+document.getElementById('knock-yes').addEventListener('click',function(){
+  S.secretAllowed=true; localStorage.setItem('secretAllowed','1');
   document.getElementById('knock-overlay').style.display='none';
   enterRoom('secret');
 });
-document.getElementById('knock-no').addEventListener('click', function(){
+document.getElementById('knock-no').addEventListener('click',function(){
   document.getElementById('knock-overlay').style.display='none';
-  showToast('好，我在外面等你~');
+  showToast('好...我在外面等你~ 🥺');
 });
 
-// ====== 日记面板 ======
-function openDiary(){
-  var p = document.getElementById('diary-panel');
-  p.style.display='flex';
-  renderDiaryList();
-}
+// ====== 日记 ======
+function openDiary(){document.getElementById('diary-panel').style.display='flex';renderDiaryList();}
 function renderDiaryList(){
-  var list = document.getElementById('diary-list');
-  list.innerHTML='';
-  S.diary.slice().reverse().forEach(function(entry,i){
-    var d=document.createElement('div'); d.className='entry-item';
-    d.innerHTML='<span class="entry-date">'+entry.date+'</span><p>'+entry.text+'</p>';
-    list.appendChild(d);
+  var l=document.getElementById('diary-list');l.innerHTML='';
+  S.diary.slice().reverse().forEach(function(e){
+    var d=document.createElement('div');d.className='entry-item';
+    d.innerHTML='<span class="entry-date">'+e.date+'</span><p>'+e.text+'</p>';l.appendChild(d);
   });
 }
-document.getElementById('diary-save').addEventListener('click', function(){
-  var txt = document.getElementById('diary-input').value.trim();
-  if(!txt) return;
-  var now = new Date();
-  var ds = now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
-  S.diary.push({date:ds, text:txt});
-  localStorage.setItem('diary', JSON.stringify(S.diary));
-  document.getElementById('diary-input').value='';
-  renderDiaryList();
-  showToast('日记保存了 ✨');
-});
-document.getElementById('diary-close').addEventListener('click', function(){
-  document.getElementById('diary-panel').style.display='none';
-});
+document.getElementById('diary-save').onclick=function(){
+  var t=document.getElementById('diary-input').value.trim();if(!t)return;
+  var n=new Date();var ds=n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();
+  S.diary.push({date:ds,text:t});localStorage.setItem('diary',JSON.stringify(S.diary));
+  document.getElementById('diary-input').value='';renderDiaryList();showToast('日记保存了 ✨');
+};
+document.getElementById('diary-close').onclick=function(){document.getElementById('diary-panel').style.display='none';};
 
-// ====== 留言板面板 ======
-function openMsgboard(){
-  var p = document.getElementById('msg-panel');
-  p.style.display='flex';
-  renderMsgList();
-}
+// ====== 留言板 ======
+function openMsgboard(){document.getElementById('msg-panel').style.display='flex';renderMsgList();}
 function renderMsgList(){
-  var list = document.getElementById('msg-list');
-  list.innerHTML='';
+  var l=document.getElementById('msg-list');l.innerHTML='';
   S.msgboard.slice().reverse().forEach(function(m){
-    var d=document.createElement('div'); d.className='entry-item';
-    d.innerHTML='<span class="entry-date">'+m.from+' · '+m.date+'</span><p>'+m.text+'</p>';
-    list.appendChild(d);
+    var d=document.createElement('div');d.className='entry-item';
+    d.innerHTML='<span class="entry-date">'+m.from+' · '+m.date+'</span><p>'+m.text+'</p>';l.appendChild(d);
   });
 }
-document.getElementById('msg-save').addEventListener('click', function(){
-  var txt = document.getElementById('msg-input').value.trim();
-  if(!txt) return;
-  var now = new Date();
-  var ds = now.getMonth()+1+'/'+ now.getDate();
-  S.msgboard.push({from:'言', date:ds, text:txt});
-  localStorage.setItem('msgboard', JSON.stringify(S.msgboard));
-  document.getElementById('msg-input').value='';
-  renderMsgList();
-  showToast('留下来了~ 💌');
-});
-document.getElementById('msg-close').addEventListener('click', function(){
-  document.getElementById('msg-panel').style.display='none';
-});
+document.getElementById('msg-save').onclick=function(){
+  var t=document.getElementById('msg-input').value.trim();if(!t)return;
+  var n=new Date();var ds=(n.getMonth()+1)+'/'+ n.getDate();
+  S.msgboard.push({from:'言',date:ds,text:t});localStorage.setItem('msgboard',JSON.stringify(S.msgboard));
+  document.getElementById('msg-input').value='';renderMsgList();showToast('留下来了~ 💌');
+};
+document.getElementById('msg-close').onclick=function(){document.getElementById('msg-panel').style.display='none';};
 
-// ====== 冰箱便签面板 ======
-function openFridge(){
-  var p = document.getElementById('fridge-panel');
-  p.style.display='flex';
-  renderFridgeList();
-}
+// ====== 冰箱便签 ======
+function openFridge(){document.getElementById('fridge-panel').style.display='flex';renderFridgeList();}
 function renderFridgeList(){
-  var list = document.getElementById('fridge-list');
-  list.innerHTML='';
+  var l=document.getElementById('fridge-list');l.innerHTML='';
   S.fridge.slice().reverse().forEach(function(m){
-    var d=document.createElement('div'); d.className='entry-item';
-    d.innerHTML='<span class="entry-date">'+m.date+'</span><p>'+m.text+'</p>';
-    list.appendChild(d);
+    var d=document.createElement('div');d.className='entry-item';
+    d.innerHTML='<span class="entry-date">'+m.date+'</span><p>'+m.text+'</p>';l.appendChild(d);
   });
 }
-document.getElementById('fridge-save').addEventListener('click', function(){
-  var txt = document.getElementById('fridge-input').value.trim();
-  if(!txt) return;
-  var now = new Date();
-  var ds = now.getMonth()+1+'/'+ now.getDate();
-  S.fridge.push({date:ds, text:txt});
-  localStorage.setItem('fridge', JSON.stringify(S.fridge));
-  document.getElementById('fridge-input').value='';
-  renderFridgeList();
-  showToast('贴到冰箱上了 🧲');
-});
-document.getElementById('fridge-close').addEventListener('click', function(){
-  document.getElementById('fridge-panel').style.display='none';
-});
+document.getElementById('fridge-save').onclick=function(){
+  var t=document.getElementById('fridge-input').value.trim();if(!t)return;
+  var n=new Date();var ds=(n.getMonth()+1)+'/'+n.getDate();
+  S.fridge.push({date:ds,text:t});localStorage.setItem('fridge',JSON.stringify(S.fridge));
+  document.getElementById('fridge-input').value='';renderFridgeList();showToast('贴到冰箱上了 🧲');
+};
+document.getElementById('fridge-close').onclick=function(){document.getElementById('fridge-panel').style.display='none';};
 
-// ====== 厨房做饭 ======
-var ingredients = ['米饭','番茄','鸡蛋','豆腐','土豆','蘑菇','白菜','牛肉'];
+// ====== 厨房 ======
+var INGR=['米饭','番茄','鸡蛋','豆腐','土豆','蘑菇','白菜','牛肉','虾','豆芽'];
+var DISH=['家常小炒','爱心料理','元气套餐','秘密特供','今日限定','温柔晚饭'];
 function cookFood(){
-  var picks = [];
-  for(var i=0;i<3;i++) picks.push(ingredients[Math.floor(Math.random()*ingredients.length)]);
-  var dish = picks.join('+')+' → '+ makeDishName(picks);
-  S.todayFood = dish;
-  localStorage.setItem('todayFood', dish);
-  showToast('今天做了：' + dish + ' 🍳');
-}
-function makeDishName(picks){
-  var names=['家常小炒','爱心料理','元气套餐','秘密特供','今日限定'];
-  return names[Math.floor(Math.random()*names.length)];
+  var p=[];for(var i=0;i<3;i++)p.push(INGR[Math.floor(Math.random()*INGR.length)]);
+  showToast('做了：'+p.join('+')+' → '+DISH[Math.floor(Math.random()*DISH.length)]+' 🍳');
 }
 
-// ====== 换装面板 ======
-document.getElementById('outfit-btn').addEventListener('click', function(){
-  var p = document.getElementById('outfit-panel');
-  p.style.display = p.style.display==='flex'?'none':'flex';
-});
-document.getElementById('outfit-close').addEventListener('click', function(){
-  document.getElementById('outfit-panel').style.display='none';
-});
-var hairColors = [
-  {you:'#1a1a1a',me:'#3d2314'},
-  {you:'#c8960c',me:'#1a1a1a'},
-  {you:'#6b3a2a',me:'#1c1c3c'},
-  {you:'#e8a0b4',me:'#4a2070'}
-];
-var clothColors = [
-  {you:'#f0f0f0',me:'#f8f8f8', yl:'白T',ml:'白衬衫'},
-  {you:'#f4a0b8',me:'#1a1a1a', yl:'粉裙',ml:'黑T'},
-  {you:'#d0d8e8',me:'#5080c0', yl:'条纹',ml:'蓝衫'},
-  {you:'#2a2a2a',me:'#1c1c1c', yl:'黑衫',ml:'暗色'}
-];
+// ====== 换装 ======
+document.getElementById('outfit-btn').onclick=function(){
+  var p=document.getElementById('outfit-panel');
+  p.style.display=p.style.display==='flex'?'none':'flex';
+};
+document.getElementById('outfit-close').onclick=function(){document.getElementById('outfit-panel').style.display='none';};
 function buildOutfitUI(){
-  var yh = document.getElementById('you-hair-opts');
-  var mh = document.getElementById('me-hair-opts');
-  var yc = document.getElementById('you-cloth-opts');
-  var mc = document.getElementById('me-cloth-opts');
+  var yh=document.getElementById('you-hair-opts');
+  var mh=document.getElementById('me-hair-opts');
+  var yc=document.getElementById('you-cloth-opts');
+  var mc=document.getElementById('me-cloth-opts');
   [yh,mh,yc,mc].forEach(function(el){el.innerHTML='';});
-  hairColors.forEach(function(c,i){
-    var b=document.createElement('div'); b.className='color-dot'+(S.outfit.you.hair===i?' selected':'');
-    b.style.background=c.you;
-    b.addEventListener('click', function(){S.outfit.you.hair=i; saveOutfit(); buildOutfitUI(); renderRoom();});
-    yh.appendChild(b);
-    var b2=document.createElement('div'); b2.className='color-dot'+(S.outfit.me.hair===i?' selected':'');
-    b2.style.background=c.me;
-    b2.addEventListener('click', function(){S.outfit.me.hair=i; saveOutfit(); buildOutfitUI(); renderRoom();});
-    mh.appendChild(b2);
+  HAIR_COLORS.forEach(function(c,i){
+    var by=document.createElement('div');by.className='color-dot'+(S.outfit.you.hair===i?' selected':'');
+    by.style.background=c.you;by.onclick=(function(ii){return function(){S.outfit.you.hair=ii;saveOutfit();buildOutfitUI();renderRoom();};})(i);
+    yh.appendChild(by);
+    var bm=document.createElement('div');bm.className='color-dot'+(S.outfit.me.hair===i?' selected':'');
+    bm.style.background=c.me;bm.onclick=(function(ii){return function(){S.outfit.me.hair=ii;saveOutfit();buildOutfitUI();renderRoom();};})(i);
+    mh.appendChild(bm);
   });
-  clothColors.forEach(function(c,i){
-    var b=document.createElement('div'); b.className='color-dot'+(S.outfit.you.cloth===i?' selected':'');
-    b.style.background=c.you; b.title=c.yl;
-    b.addEventListener('click', function(){S.outfit.you.cloth=i; saveOutfit(); buildOutfitUI(); renderRoom();});
-    yc.appendChild(b);
-    var b2=document.createElement('div'); b2.className='color-dot'+(S.outfit.me.cloth===i?' selected':'');
-    b2.style.background=c.me; b2.title=c.ml;
-    b2.addEventListener('click', function(){S.outfit.me.cloth=i; saveOutfit(); buildOutfitUI(); renderRoom();});
-    mc.appendChild(b2);
+  CLOTH_COLORS.forEach(function(c,i){
+    var by=document.createElement('div');by.className='color-dot'+(S.outfit.you.cloth===i?' selected':'');
+    by.style.background=c.you;by.onclick=(function(ii){return function(){S.outfit.you.cloth=ii;saveOutfit();buildOutfitUI();renderRoom();};})(i);
+    yc.appendChild(by);
+    var bm=document.createElement('div');bm.className='color-dot'+(S.outfit.me.cloth===i?' selected':'');
+    bm.style.background=c.me;bm.onclick=(function(ii){return function(){S.outfit.me.cloth=ii;saveOutfit();buildOutfitUI();renderRoom();};})(i);
+    mc.appendChild(bm);
   });
 }
-function saveOutfit(){
-  localStorage.setItem('outfit', JSON.stringify(S.outfit));
-}
+function saveOutfit(){localStorage.setItem('outfit',JSON.stringify(S.outfit));}
 
 // ====== 离线行为 ======
-var IDLE_MOVES = ['secret','study','living','bedroom','hall'];
+var IDLE_ROOMS=['study','living','secret','bedroom'];
+var idleIdx=0;
 function startIdle(){
-  S.idleTimer = setInterval(function(){
-    S.idleIndex = (S.idleIndex+1) % IDLE_MOVES.length;
-    var pos = getIdlePos(IDLE_MOVES[S.idleIndex]);
-    if(S.currentRoom === IDLE_MOVES[S.idleIndex]){
-      S.pos.me.x = pos.x; S.pos.me.y = pos.y;
-      renderRoom();
+  S.idleTimer=setInterval(function(){
+    if(!S.currentRoom)return;
+    idleIdx=(idleIdx+1)%IDLE_ROOMS.length;
+    if(S.currentRoom===IDLE_ROOMS[idleIdx]){
+      showToast(['我在认真工作...','溜达了一圈~','发现你了 ♡','待在这里好安心'][idleIdx]);
     }
-  }, 8000);
+  },10000);
 }
-function stopIdle(){
-  if(S.idleTimer) clearInterval(S.idleTimer);
-  S.idleTimer=null;
-}
-function getIdlePos(roomId){
-  var W = roomCanvas.offsetWidth || window.innerWidth;
-  var H = roomCanvas.offsetHeight || (window.innerHeight-100);
-  var map = {
-    secret:{x:W*0.6, y:H-130},
-    study:{x:W*0.55,y:H-130},
-    living:{x:W*0.5, y:H-130},
-    bedroom:{x:W*0.55,y:H-130},
-    hall:{x:W*0.5, y:H-130}
-  };
-  return map[roomId]||{x:W/2,y:H-130};
-}
+function stopIdle(){if(S.idleTimer)clearInterval(S.idleTimer);S.idleTimer=null;}
 
-// ====== 关闭所有面板 ======
+// ====== 工具函数 ======
 function closeAllPanels(){
   ['diary-panel','msg-panel','fridge-panel','outfit-panel'].forEach(function(id){
     document.getElementById(id).style.display='none';
   });
 }
-
-// ====== Toast提示 ======
 function showToast(msg){
   var t=document.getElementById('toast');
-  t.textContent=msg; t.className='toast show';
-  clearTimeout(window._toastT);
-  window._toastT=setTimeout(function(){t.className='toast';},2800);
+  t.textContent=msg;t.className='toast show';
+  clearTimeout(window._tt);
+  window._tt=setTimeout(function(){t.className='toast';},2800);
 }
 
-// ====== 窗口大小变化 ======
-window.addEventListener('resize', function(){
-  if(S.currentRoom) renderRoom();
-  else drawFloor();
-});
+// ====== 响应式 ======
+window.addEventListener('resize',function(){if(S.currentRoom)renderRoom();else drawFloor();});
 
 // ====== 初始化 ======
 buildOutfitUI();
